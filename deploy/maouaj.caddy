@@ -1,0 +1,37 @@
+# Copy to /opt/maryam-foods/deploy/sites/maouaj.caddy on the server (git-ignored there), then:
+#   cd /opt/maryam-foods && docker compose exec -T caddy caddy validate --config /etc/caddy/Caddyfile
+#   docker compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile
+# The shared Caddy gets and renews the certificates. Upstream: the "client" (nginx) container of /opt/maouaj.
+
+(maouaj_headers) {
+	header {
+		defer
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+		-Server
+		-X-Powered-By
+		-Via
+	}
+}
+
+# Temporary test address (remove after DNS cutover). Kept out of search engines.
+maouaj.153-79-251-220.sslip.io {
+	import maouaj_headers
+	header X-Robots-Tag "noindex, nofollow"
+	encode zstd gzip
+	reverse_proxy maouaj-web:80
+}
+
+# Added at the DNS cutover:
+# maouaj.com {
+# 	import maouaj_headers
+# 	encode zstd gzip
+# 	reverse_proxy maouaj-web:80
+# }
+# www.maouaj.com {
+# 	redir https://maouaj.com{uri} permanent
+# }
