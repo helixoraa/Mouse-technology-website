@@ -11,7 +11,7 @@ RUN npm ci -w server --include-workspace-root
 # Optional: replace sharp (used only by the seed and media-migration scripts, never by the API) with an older release.
 # sharp >= 0.33 ships libvips built for x86-64-v2 CPUs and cannot load on VMs with a generic CPU model (no SSSE3/SSE4).
 ARG SHARP_COMPAT=
-RUN if [ -n "$SHARP_COMPAT" ]; then npm install --no-save --no-package-lock --no-audit --no-fund "sharp@$SHARP_COMPAT"; fi
+RUN if [ -n "$SHARP_COMPAT" ]; then npm install --no-save --no-package-lock --no-audit --no-fund "sharp@$SHARP_COMPAT"     && rm -rf server/node_modules/sharp     && test "$(node -p "require('/app/node_modules/sharp/package.json').version")" = "$SHARP_COMPAT"     && test -z "$(find /app -path '*/node_modules/sharp/package.json' -not -path '/app/node_modules/sharp/*' | head -1)"; fi
 
 FROM deps AS build
 COPY server ./server
