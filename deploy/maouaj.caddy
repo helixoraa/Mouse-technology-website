@@ -23,6 +23,8 @@
 maouaj.153-79-251-220.sslip.io {
 	import maouaj_headers
 	header X-Robots-Tag "noindex, nofollow"
+	@api path /api/*
+	header @api Cache-Control "no-store"
 	encode zstd gzip
 	reverse_proxy maouaj-web:80
 }
@@ -30,6 +32,8 @@ maouaj.153-79-251-220.sslip.io {
 # Added at the DNS cutover (then delete the sslip.io block above):
 # maouaj.com {
 # 	import maouaj_headers
+# 	@api path /api/*
+# 	header @api Cache-Control "no-store"
 # 	encode zstd gzip
 # 	reverse_proxy maouaj-web:80
 # }
