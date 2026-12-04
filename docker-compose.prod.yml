@@ -31,6 +31,9 @@ services:
     build:
       context: .
       dockerfile: server/Dockerfile
+      args:
+        # This server's virtual CPU lacks SSSE3/SSE4, which sharp >= 0.33 needs (server/Dockerfile).
+        SHARP_COMPAT: '0.32.6'
     image: maouaj-server:latest
     depends_on:
       postgres:
