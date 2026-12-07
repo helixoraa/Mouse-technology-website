@@ -19,17 +19,7 @@
 	}
 }
 
-# Temporary test address (removed after the DNS cutover is verified). Kept out of search engines.
-maouaj.153-79-251-220.sslip.io {
-	import maouaj_headers
-	header X-Robots-Tag "noindex, nofollow"
-	@api path /api/*
-	header @api Cache-Control "no-store"
-	encode zstd gzip
-	reverse_proxy maouaj-web:80
-}
-
-# Production (DNS cutover). Caddy gets the certificates once the A records point at this server.
+# Production. www redirects to the apex.
 maouaj.com {
 	import maouaj_headers
 	@api path /api/*

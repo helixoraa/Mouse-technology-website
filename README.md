@@ -167,7 +167,11 @@ normal build (variable unset) with its API and database.
 
 ## Deployment
 
-**Vercel (recommended): see [DEPLOY.md](DEPLOY.md).** One Vercel project serves the static client and the Express API as a serverless function at `/api` on the same domain,
+**Production (https://maouaj.com) is self-hosted** with Docker Compose (`docker-compose.prod.yml`) behind a shared Caddy:
+see [DEPLOY.md, "Production: the shared server"](DEPLOY.md#production-the-shared-server-docker--caddy). Pushing to `main` does not
+update the server; on it run `cd /opt/maouaj && git pull --ff-only && docker compose -f docker-compose.prod.yml up -d --build`.
+
+**Vercel (alternative): see [DEPLOY.md](DEPLOY.md).** One Vercel project serves the static client and the Express API as a serverless function at `/api` on the same domain,
 with Neon Postgres and Vercel Blob for uploads. `vercel.json` and `.env.production.example` hold the configuration.
 
 Self-hosting elsewhere (any VM or container platform):

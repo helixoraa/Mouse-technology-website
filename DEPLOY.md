@@ -1,5 +1,8 @@
 # Deploying MAOUAJ Technology to Vercel
 
+> **Production (maouaj.com) no longer runs on Vercel.** It is self-hosted since December 2026: see
+> [Production: the shared server](#production-the-shared-server-docker--caddy). The Vercel steps below remain as an alternative.
+
 One Vercel project serves everything on **one domain**: the React site as static files, and the Express API as a serverless function at `/api`.
 The database is **Neon** (Postgres) and uploaded images live in **Vercel Blob**. Nothing sends email: accounts are handed over with a one-time temporary password.
 
@@ -123,10 +126,10 @@ It prints a **temporary password** and signs that account out. They then log in 
 | Images missing on the live site                                           | `npm run prod:seed -- --force-production` was not run (it uploads the seed images to Blob), or `STORAGE_DRIVER` is not `blob`.                                                                                |
 
 
-## Alternative: self-hosted on the shared server (Docker + Caddy)
+## Production: the shared server (Docker + Caddy)
 
-The same app also runs on the Ubuntu server `deploy@153.79.251.220` next to maryamfoods.com, with its own Postgres and
-uploads volume (no Neon or Blob). Branch `server-deploy` (until merged); `docker-compose.prod.yml` is the compose file.
+https://maouaj.com runs on the Ubuntu server `deploy@153.79.251.220` next to maryamfoods.com, with its own Postgres and
+uploads volume (no Neon or Blob). Branch `main`; `docker-compose.prod.yml` is the compose file. `www.maouaj.com` redirects to the apex.
 
 | | |
 | --- | --- |
@@ -135,9 +138,18 @@ uploads volume (no Neon or Blob). Branch `server-deploy` (until merged); `docker
 | HTTPS | Maryam's Caddy (`/opt/maryam-foods`) owns 80/443. This site's block is `/opt/maryam-foods/deploy/sites/maouaj.caddy` (git-ignored there; template: `deploy/maouaj.caddy`). The Caddy container joins the external network `maouaj_web`. |
 | Backups | `deploy/backup.sh` daily 03:30 (cron, `deploy` user) -> `/opt/backups/maouaj`, 14 days. Restore: `deploy/restore.sh test|live <db.sql.gz> [uploads.tar.gz]`. |
 
+- **DNS (Namecheap):** `A @` and `A www` -> `153.79.251.220`. Email is Namecheap Private Email (`MX mx1/mx2.privateemail.com`, SPF TXT): leave those alone.
+- **Pushing to `main` does not update the server.** Run the update command below.
 - **Start / update:** `cd /opt/maouaj && git pull --ff-only && docker compose -f docker-compose.prod.yml up -d --build` (migrations run on start).
 - **Seed:** the first start seeds the database; then set `SKIP_SEED=true` in `.env` so restarts never touch content edited in the admin.
 - **`SITE_URL` / `CLIENT_URL`** are the public address. `SITE_URL` is baked into the client build (canonical, sitemap, robots): change both in `.env`, then rebuild.
 - **`SHARP_COMPAT`:** the server's virtual CPU lacks SSSE3/SSE4, so `sharp` (seed and media-migration scripts only) is pinned to 0.32.x at build time.
 - **Real client IPs:** `client/nginx.conf` passes Caddy's `X-Forwarded-For` through, so rate limits and the audit log see the visitor, not the proxy.
+- **Caddy changes:** edit `deploy/maouaj.caddy`, push, pull on the server, copy it to `/opt/maryam-foods/deploy/sites/`, then in
+  `/opt/maryam-foods`: `docker compose exec -T caddy caddy validate --config /etc/caddy/Caddyfile` and the same with `reload`.
+  Re-test maryamfoods.com afterwards.
+- **Page titles/descriptions in the raw HTML** come from `client/src/content/static-content.json` (`SEO_SOURCE=snapshot`), because the
+  image build has no database. SEO edits made in the admin show in the browser at once, but link previews keep the snapshot values.
+- **Admin lockout:** `docker compose -f docker-compose.prod.yml exec server npx tsx scripts/admin-reset.ts --email <login>`.
 - **Roll back:** `git checkout <commit>` and rebuild; for data, `deploy/restore.sh live`. To remove the site without touching Maryam: delete `sites/maouaj.caddy`, reload Caddy, `docker compose -f docker-compose.prod.yml down`.
+  The old Vercel static site is the last-resort fallback: point DNS back (`A @ 76.76.21.21`, `CNAME www cname.vercel-dns.com`).

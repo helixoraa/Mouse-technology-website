@@ -109,7 +109,8 @@ export function seoPlugin(siteUrl: string, clientDir: string, options: { staticC
     async buildStart() {
       checkHostingRoutes(clientDir);
       if (!isBuild) return; // dev server: <Seo> sets the titles in the browser
-      pageMeta = options.staticContent
+      // SEO_SOURCE=snapshot: for builds that can't reach the database (server Docker image); the site itself stays live.
+      pageMeta = options.staticContent || process.env.SEO_SOURCE === 'snapshot'
         ? loadSnapshotPageMeta(path.resolve(clientDir, 'src/content/static-content.json'))
         : await loadPageMeta(process.env.DATABASE_URL);
       if (pageMeta.warning) console.warn(`\n[maouaj-seo] WARNING: ${pageMeta.warning}.`);

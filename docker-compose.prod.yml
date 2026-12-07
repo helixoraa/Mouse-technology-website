@@ -69,6 +69,7 @@ services:
       dockerfile: client/Dockerfile
       args:
         SITE_URL: ${SITE_URL:-}
+        SEO_SOURCE: snapshot # per-page <title>/description in the HTML without a database at build time
     image: maouaj-client:latest
     depends_on:
       - server
