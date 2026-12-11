@@ -12,7 +12,9 @@ export interface Portrait {
 
 /** Desktop positions of the floating portraits (team.md hero: one top-left, one top-right, one bottom-right). */
 const SPOTS: { tile: CSSProperties; pill: CSSProperties; size: number }[] = [
-  // Kept above the heading's band (it sits around y 330–480 of the 820px hero).
+  // Kept above the heading's band (it sits around y 330–480 of the 820px hero). On desktop the hero is never taller than
+  // the window (700–820px), and the third portrait is anchored to its bottom, so all three portraits and their pills
+  // stay in view at 1366×768 as well as 1440×900.
   { tile: { left: '6%', top: 96 }, pill: { left: 'calc(6% + 96px)', top: 262 }, size: 205 },
   { tile: { right: '7%', top: 88 }, pill: { right: 'calc(7% + 120px)', top: 260 }, size: 205 },
   { tile: { right: '19%', bottom: 46 }, pill: { right: 'calc(19% - 70px)', bottom: 20 }, size: 223 },
@@ -70,7 +72,7 @@ export function TeamHero({ title, eyebrow, portraits }: { title: Segment[] | str
         })}
       </div>
 
-      <div className="ds-container relative flex min-h-[520px] flex-col items-center justify-center gap-6 pb-20 pt-[132px] text-center md:min-h-[640px] xl:min-h-[820px] xl:pb-0 xl:pt-20">
+      <div className="ds-container relative flex min-h-[520px] flex-col items-center justify-center gap-6 pb-20 pt-[132px] text-center md:min-h-[640px] xl:min-h-[max(700px,min(820px,100svh))] xl:pb-0 xl:pt-20">
         {shown.length > 0 && (
           <ul aria-hidden className="flex -space-x-3 xl:hidden">
             {shown.map((p) => (

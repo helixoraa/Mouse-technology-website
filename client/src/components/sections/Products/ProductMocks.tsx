@@ -471,7 +471,7 @@ export function journeyVisual(kind: ProductKind, i: number): ReactNode {
       <PhoneStage className="p-2 !pt-2">
         <div className="relative size-full overflow-hidden rounded-[18px]">
           <img
-            src="/design/tap-card.webp"
+            src="/design/tap-card-v2.webp"
             alt=""
             width={600}
             height={400}

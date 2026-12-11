@@ -26,7 +26,7 @@ function Swoosh() {
 }
 
 /**
- * Home hero (home.md "Frame" 1440×900): the card-on-bus clip full bleed under navy gradients, avatars + audience line,
+ * Home hero (home.md "Frame" 1440×900): the street clip (bus-street, blurred so no lettering is readable) full bleed under navy gradients, avatars + audience line,
  * the 81px headline with gradient accent words (a swoosh under the last), the lead and two pill buttons.
  */
 export function HeroSection({ content }: { content: HeroContent }) {
@@ -36,7 +36,7 @@ export function HeroSection({ content }: { content: HeroContent }) {
       aria-labelledby="hero-heading"
       className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-ds-navy text-white lg:min-h-[900px]"
     >
-      <BackgroundVideo name="pay-card-on-bus" full priority className="-z-20" />
+      <BackgroundVideo name="bus-street" full priority className="-z-20" />
       <div aria-hidden className="absolute inset-0 -z-10">
         <div
           className="absolute inset-0"

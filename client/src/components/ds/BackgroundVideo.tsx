@@ -10,8 +10,20 @@ import { cn } from '@/lib/cn';
  * - Stays a still image under prefers-reduced-motion, Save-Data, or a 2G/slow-2G connection.
  * - Pauses while off screen.
  */
-export type ClipName = 'pay-card-on-bus' | 'pay-phone-cashless';
-const WIDTHS: Record<ClipName, number[]> = { 'pay-card-on-bus': [720, 1280], 'pay-phone-cashless': [720] };
+export type ClipName = 'bus-street' | 'pay-card-on-bus' | 'pay-phone-cashless';
+const WIDTHS: Record<ClipName, number[]> = { 'bus-street': [720, 1280], 'pay-card-on-bus': [720, 1280], 'pay-phone-cashless': [720] };
+/**
+ * File stem in public/media for each clip (the clip names are stored in page content, so they stay stable).
+ * - bus-street: the whole frame is blurred (sigma 7) so no bus board, sign, plate or badge is readable.
+ * - pay-card-on-bus -> bus-fare-tap: the reader's screen is blurred for the whole clip (tracked) and the passenger's
+ *   transit card while it is in view, so no third-party text or logo is readable. New stem so cached copies of the
+ *   old file are never shown.
+ */
+const FILE: Record<ClipName, string> = {
+  'bus-street': 'bus-street',
+  'pay-card-on-bus': 'bus-fare-tap',
+  'pay-phone-cashless': 'pay-phone-cashless',
+};
 
 interface NetworkInformation {
   saveData?: boolean;
@@ -79,13 +91,14 @@ export function BackgroundVideo({
     };
   }, [name, full]);
 
-  const poster = `/media/${name}-${width}.webp`;
+  const file = `/media/${FILE[name] ?? name}-${width}`;
+  const poster = `${file}.webp`;
   return (
     <div ref={wrap} aria-hidden className={cn('absolute inset-0 overflow-hidden', className)}>
       <picture>
         <source srcSet={poster} type="image/webp" />
         <img
-          src={`/media/${name}-${width}.jpg`}
+          src={`${file}.jpg`}
           alt=""
           width={width}
           height={Math.round((width * 9) / 16)}
@@ -99,7 +112,7 @@ export function BackgroundVideo({
         <video
           ref={video}
           className="absolute inset-0 size-full object-cover"
-          src={`/media/${name}-${width}.mp4`}
+          src={`${file}.mp4`}
           poster={poster}
           muted
           autoPlay

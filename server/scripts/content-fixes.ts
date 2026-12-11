@@ -96,6 +96,11 @@
  *    PRODUCTS / LEGAL) -> the design's (Our Focus / About / Team / Blog; Company / Products / Legal, "All products"),
  *    again only when unchanged since the seed. Offices, tagline and copyright are not touched.
  *  - Post seed-post-blog-company-news: category "Company News" -> "Company news" (only that exact value).
+ *  - Card and post photos that showed another company's brand, app or foreign-language UI -> the cleaned "-v2" files
+ *    (REDESIGN_IMAGES): a Service.image / Service.extra.image2x / Post.image changes only while it is still the old
+ *    seed file (its /uploads/seed path or the Blob URL of that file), so a photo chosen in the admin is kept. The new
+ *    file is uploaded to Blob (STORAGE_DRIVER=blob) or copied into UPLOAD_DIR/seed first, only with --apply. Old files
+ *    are left in place.
  */
 import 'dotenv/config';
 import crypto from 'node:crypto';
@@ -268,8 +273,9 @@ async function dateLabels() {
   return posts.length;
 }
 
-const CARD_IMAGE = 'project-hossain-moallema-warehouse.webp';
-const CARD_IMAGE_2X = 'project-hossain-moallema-warehouse-2x.webp';
+// The -v2 files have the container's brand lettering blurred (redesign); the originals are no longer in seed-media.
+const CARD_IMAGE = 'project-hossain-moallema-warehouse-v2.webp';
+const CARD_IMAGE_2X = 'project-hossain-moallema-warehouse-2x-v2.webp';
 /** Card images from before Round 3 (the only ones r3-card replaces). */
 const OLD_CARD_IMAGE = /\/seed\/project-(?:hussain|hossain-moallema)\.(?:webp|png)$/;
 /** Card descriptions from before Round 3 (the only ones r3-card replaces). */
@@ -987,8 +993,58 @@ const REDESIGN_OLD_SECTION_SHA: Record<string, string> = {
 const REDESIGN_OLD_NAV_SHA = 'd522acd85f5e00479929bb6b6df9b2ca637ed6d08618afc7b459cf49b164be38';
 const REDESIGN_OLD_FOOTER_COLUMNS_SHA = 'c863df9e68c79b89b5b887ff4175ece24eb4d38963a467e7c48a66e09b6ea2b2';
 
-async function redesign() {
+/** Old seed photo (base name) -> its replacement in server/seed-media, for the brand clean-up of the redesign. */
+const REDESIGN_IMAGES: Record<string, string> = {
+  'project-cashless-bus': 'project-cashless-bus-v2.webp', // was a third-party ticketing app and ticket machine
+  'project-payment': 'project-payment-v2.webp', // was another company's transfer app
+  'project-ecommerce': 'project-ecommerce-v2.webp', // was a third-party shopping app
+  'project-ride-hailing': 'project-ride-hailing-v2.webp', // was a stock photo with a watermark
+  'project-hossain-moallema-warehouse': 'project-hossain-moallema-warehouse-v2.webp', // container brand blurred
+  'project-hossain-moallema-warehouse-2x': 'project-hossain-moallema-warehouse-2x-v2.webp',
+  'home-blog-1': 'home-blog-1-v2.webp', // coach operator lettering blurred
+  'home-blog-2': 'home-blog-2-v2.webp', // card reader brand and wallet screen blurred
+  'blog-featured-bus': 'blog-featured-bus-v2.webp', // bus operator emblem blurred
+  'blog-payment': 'blog-payment-v2.webp', // wallet screen with a card brand blurred
+  'blog-laptop': 'blog-laptop-v2.webp', // shop name and address bar blurred
+};
+const OLD_SEED_IMAGE = /^(?:https:\/\/[^\s"'()]+\/|\/uploads\/)seed\/([a-z0-9-]+)\.(?:webp|png|jpe?g)$/;
+
+/** The replacement URL when `url` is still one of the old seed photos, else undefined. */
+async function redesignImage(url: unknown, urls: Map<string, string>): Promise<string | undefined> {
+  const base = typeof url === 'string' ? OLD_SEED_IMAGE.exec(url)?.[1] : undefined;
+  const file = base ? REDESIGN_IMAGES[base] : undefined;
+  if (!file) return undefined;
+  if (!urls.has(file)) urls.set(file, await newImageUrl(file));
+  return urls.get(file);
+}
+
+async function redesignImages() {
   let rows = 0;
+  const urls = new Map<string, string>();
+  for (const svc of await prisma.service.findMany()) {
+    const data: Prisma.ServiceUpdateInput = {};
+    const image = await redesignImage(svc.image, urls);
+    if (image) data.image = image;
+    const extra = isObject(svc.extra) ? svc.extra : null;
+    const image2x = await redesignImage(extra?.image2x, urls);
+    if (extra && image2x) data.extra = { ...extra, image2x } as Prisma.InputJsonValue;
+    if (!Object.keys(data).length) continue;
+    rows++;
+    console.log(`  Service ${svc.slug}: ${[image && 'image', image2x && 'extra.image2x'].filter(Boolean).join(' + ')} -> cleaned photo`);
+    if (apply) await prisma.service.update({ where: { id: svc.id }, data });
+  }
+  for (const post of await prisma.post.findMany()) {
+    const image = await redesignImage(post.image, urls);
+    if (!image) continue;
+    rows++;
+    console.log(`  Post ${post.slug}: image -> cleaned photo`);
+    if (apply) await prisma.post.update({ where: { id: post.id }, data: { image } });
+  }
+  return rows;
+}
+
+async function redesign() {
+  let rows = await redesignImages();
   const seeds = new Map<string, PageSeed>();
   const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '../prisma/seed-data');
   for (const page of new Set(Object.keys(REDESIGN_OLD_SECTION_SHA).map((k) => k.split('/')[0]))) {

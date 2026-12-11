@@ -67,8 +67,40 @@ this branch.
 Re-encoded with `ffmpeg-static` (H.264, `-preset veryfast -crf 26`, ≤1280 wide, sized to the frame, no audio,
 `+faststart`) into `client/public/media/`, each with a JPEG + WebP poster. `ui/BackgroundVideo.tsx`: `muted autoplay
 loop playsinline preload="metadata" poster`, rendered as the still poster only under `prefers-reduced-motion: reduce`
-or when `navigator.connection` reports `saveData` / 2g / slow-2g. Placement per `DESIGN.md`: Home hero + Home bus card +
-Products bus = `pay-card-on-bus`; Home money card + Products money transfer = `pay-phone-cashless`.
+or when `navigator.connection` reports `saveData` / 2g / slow-2g.
+
+No third-party brand, app, logo or foreign-language text may be readable anywhere on the site (pre-go-live rule).
+
+| Clip (design pack)                                              | File stem in `/media` | Used on                                          | Treatment                                                                                                                                                                                                                                                                                                                            |
+| --------------------------------------------------------------- | --------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `bus-street.mp4`                                                | `bus-street`          | Home hero                                        | Whole frame blurred (`gblur` sigma 7 at 1280): bus LED boards, road signs, lettering, plates and a car badge are unreadable. Navy gradients on top as before.                                                                                                                                                                        |
+| `pay-card-on-bus.mp4`                                           | `bus-fare-tap`        | Home bus-fare card, Products → Bus fare panel    | The reader's screen (Russian text, transport and bank logos) is blurred for the whole clip by a box that follows the camera (keyframes every 0.5 s); the passenger's transit card is blurred while it is in view (1.3–3.5 s). Posters regenerated from the blurred clip. New stem so cached copies of the old file are never served. |
+| `pay-phone-cashless.mp4`                                        | `pay-phone-cashless`  | Home money card, Products → Money transfer panel | Checked: hands, a terminal and an out-of-focus shop; nothing readable.                                                                                                                                                                                                                                                               |
+| `bus-passing.mp4`                                               | —                     | not used ("OMNIRIDE" on the bus)                 | —                                                                                                                                                                                                                                                                                                                                    |
+| `pay-phone-terminal.mp4`, `stats-chart.mp4`, `stats-tablet.mp4` | —                     | not used                                         | —                                                                                                                                                                                                                                                                                                                                    |
+
+The clip names in page content (`products/busFare.video` = `pay-card-on-bus`) are unchanged; `BackgroundVideo` maps
+them to the file stems.
+
+### Photos cleaned of third-party branding
+
+Changed files get a `-v2` name (30-day caching on `/design` and `/uploads`), and the old files are removed from the repo.
+
+- Design images: `route-map-v2` (Home bus-fare map: the Visa and Mastercard rows of the "Add money" card redrawn as
+  neutral "Debit card" / "Credit card" rows with a card icon), `focus-bus-v2` (Our Focus: the bus operator's emblem
+  blurred), `focus-terminal-v2` (Our Focus: the card reader's brand and screen and the wallet card blurred),
+  `tap-card-v2` (Products → Bus fare, "Tap at the reader": was a third-party reader with Portuguese UI and a card brand;
+  now the design's own validator frame with its screen text removed, only the green tick kept).
+- Card and post photos (server/seed-media, client/public/content-images; applied to existing databases by
+  `content-fixes --step=redesign`, only while a row still holds the old seed file):
+  Cashless Bus Fare card (was a third-party ticket app and ticket machine) → the design's validator frame, as in the
+  Figma card; Payment / Money Transfer card (another company's transfer app) → the design's card-handover frame from
+  `pay-phone-cashless`; E-commerce and Ride-hailing cards (a third-party shopping app; a watermarked stock photo) → the
+  in-house phone mock-ups of the Our Focus roadmap; hossainandmoallema.com card (shipping-line container lettering
+  blurred); blog photos: KTK emblem on the bus, coach operator lettering, card-reader brand and wallet screens, a
+  third-party shop's name and address bar, all blurred.
+- Checked and unchanged: textile, team and founder photos, avatars, the floating card reader (home-blog-3), the
+  animations, globe, hands, orbs, icons, contact background, OG image.
 
 ## Responsive
 

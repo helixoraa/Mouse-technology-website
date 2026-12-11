@@ -28,8 +28,8 @@ const STATS: Stat[] = [
 ];
 
 const PHOTOS = [
-  { src: '/design/focus-bus.webp', alt: 'A city bus in service', label: 'Move' },
-  { src: '/design/focus-terminal.webp', alt: 'A card payment at a terminal', label: 'Pay' },
+  { src: '/design/focus-bus-v2.webp', alt: 'A city bus in service', label: 'Move' },
+  { src: '/design/focus-terminal-v2.webp', alt: 'A card payment at a terminal', label: 'Pay' },
 ];
 
 function Photo({ photo, className }: { photo: { src: string; alt: string; label: string }; className?: string }) {

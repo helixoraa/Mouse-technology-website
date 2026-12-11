@@ -36,8 +36,8 @@ export function BusFareSection({ content }: { content: BusFareContent }) {
       <div className="ds-container">
         <figure className="relative mx-auto max-w-[1100px] overflow-hidden rounded-ds-lg sm:rounded-none">
           <img
-            src="/design/route-map-1100.webp"
-            srcSet="/design/route-map-1100.webp 1100w, /design/route-map.webp 2186w"
+            src="/design/route-map-v2-1100.webp"
+            srcSet="/design/route-map-v2-1100.webp 1100w, /design/route-map-v2.webp 2186w"
             sizes="(min-width: 1180px) 1100px, 100vw"
             alt={content.mapAlt ?? MAP_ALT}
             width={1100}
