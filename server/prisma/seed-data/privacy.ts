@@ -12,8 +12,8 @@ const privacy: PageSeed = {
       key: 'hero',
       order: 1,
       content: {
-        eyebrow: 'MAOUAJ  /  PRIVACY POLICY',
-        title: [{ text: 'Your ' }, { text: 'privacy,', accent: true }, { text: '\nour responsibility.' }],
+        eyebrow: 'Privacy policy',
+        title: [{ text: 'Your ' }, { text: 'privacy,', accent: true }, { text: ' our responsibility.' }],
         lead: 'Understand how information shared through the MAOUAJ Technology website is collected, used and handled.',
       },
     },

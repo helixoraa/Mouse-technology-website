@@ -10,6 +10,44 @@ const config: Config = {
     screens: { sm: '640px', md: '768px', lg: '1024px', xl: '1280px', '2xl': '1440px' },
     extend: {
       colors: {
+        /* ---- Redesign 2026-12 ("Moauj Design – Asbaat", ~/maouaj-redesign/tokens.css). Same values as the CSS
+           variables in src/index.css; the older palettes below are still used by the admin portal. ---- */
+        ds: {
+          navy: '#050A18', // --brand-navy
+          navy2: '#0B1430', // --brand-navy-2
+          blue: '#3B6CF6', // --brand-blue
+          blueHover: '#2F5DE0', // Button Primary hover
+          blueText: '#2F5DE0', // blue text on white and light tints (AA for small text; #3B6CF6 is 4.0–4.5:1)
+          sky: '#7AA8FF', // --brand-sky
+          violet: '#6A4CE0', // --brand-violet
+          mint: '#3DDC97', // --brand-mint
+          canvas: '#F6F7FB', // --surface-canvas
+          muted: '#EFF1F4', // --surface-muted
+          soft: '#E9EDF5', // --surface-soft
+          line: '#E3E8F3', // --surface-line
+          body: '#5A6580', // --text-body
+          subtle: '#9AA4BC', // --text-subtle
+          dim: '#8A93A8', // --text-muted
+          onDark: '#E8EEFF', // --text-on-dark
+          placeholder: '#98A1B3', // --extended-98a1b3
+          slate: '#5B6680', // --extended-5b6680
+          grey: '#7A849B', // --extended-7a849b
+          graphite: '#3A404B', // --extended-3a404b
+          steel: '#4A5672', // --extended-4a5672
+          ink: '#33405E', // --extended-33405e
+          tint: '#EEF1F6', // --extended-eef1f6
+          tintBlue: '#EEF2FE', // --extended-eef2fe
+          tintCool: '#EEF2F9', // --extended-eef2f9
+          tintPale: '#F1F4F9', // --extended-f1f4f9
+          tintGrey: '#F2F3F6', // --extended-f2f3f6
+          green: '#139A63', // --extended-139a63
+          card: '#141416', // dark focus cards
+          rule: '#C9D3E6', // step connector line
+          slash: '#D5DCEB',
+          dot: '#CBD3E3',
+          // Small-text variant of --text-subtle / --text-muted that meets WCAG AA (4.5:1) on white and canvas.
+          label: '#667087',
+        },
         navy: { 950: '#050a18', 900: '#0a1640', 800: '#0e2c56', 700: '#0a1e39', form: '#0b1430' },
         ink: { DEFAULT: '#0a1330', 700: '#3a4670', 500: '#5a6791' },
         surface: { DEFAULT: '#ffffff', soft: '#f4f7ff', tint: '#eaf0ff' },
@@ -72,7 +110,11 @@ const config: Config = {
           dark: '#060c26',
         },
       },
-      fontFamily: { sans: ['"Manrope Variable"', '"Manrope Fallback"', 'Manrope', 'system-ui', 'sans-serif'] },
+      fontFamily: {
+        sans: ['Sora', '"Sora Fallback"', 'system-ui', 'sans-serif'],
+        mono: ['"Roboto Mono"', '"Roboto Mono Fallback"', 'ui-monospace', 'monospace'],
+        ui: ['Inter', 'system-ui', 'sans-serif'],
+      },
       fontSize: {
         nav: ['13.5px', { lineHeight: 'normal' }],
         eyebrow: ['12px', { lineHeight: 'normal', letterSpacing: '0.16em' }],
@@ -85,8 +127,27 @@ const config: Config = {
         'h-card-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.32px' }],
         'h-card': ['24px', { lineHeight: '30px', letterSpacing: '-0.24px' }],
       },
-      borderRadius: { chip: '9px', pill: '100px', xl2: '28px', xl3: '36px', xl4: '44px' },
+      borderRadius: {
+        // Redesign radius tokens (radius/sm … radius/2xl, full = Tailwind's rounded-full).
+        'ds-sm': '12px',
+        'ds-md': '18px',
+        'ds-lg': '22px',
+        'ds-xl': '24px',
+        'ds-2xl': '29px',
+        chip: '9px',
+        pill: '100px',
+        xl2: '28px',
+        xl3: '36px',
+        xl4: '44px',
+      },
       boxShadow: {
+        // Redesign effect styles (shadows-effects.md).
+        'ds-xs': '0 1px 2px 0 rgba(5, 10, 24, 0.06)',
+        'ds-ring': '0 0 0 1px rgba(5, 10, 24, 0.06), 0 1px 2px 0 rgba(5, 10, 24, 0.06)',
+        'ds-sm': '0 0 8px 0 rgba(5, 10, 24, 0.08)',
+        'ds-md': '0 8px 20px -8px rgba(5, 10, 24, 0.25)',
+        'ds-lg': '0 0 0 1px rgba(5, 10, 24, 0.04), 0 40px 60px -30px rgba(5, 10, 24, 0.25), 0 18px 30px -20px rgba(5, 10, 24, 0.18)',
+        'ds-phone': '0 30px 60px -20px rgba(5, 10, 24, 0.45)',
         card: '0px 10px 30px 0px rgba(10, 31, 102, 0.08)',
         policy: '0px 10px 15px rgba(10, 31, 102, 0.08)',
         // Home page mockup illustrations
@@ -128,7 +189,7 @@ const config: Config = {
         'section-dark': 'linear-gradient(to bottom, #0a1640, #060c26)',
         'section-dark-rev': 'linear-gradient(to bottom, #050a18, #0a1640)',
       },
-      maxWidth: { page: '1296px' },
+      maxWidth: { page: '1296px', ds: '1320px', 'ds-narrow': '1200px' },
       spacing: { gutter: '72px' },
     },
   },

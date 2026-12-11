@@ -244,38 +244,40 @@ export const settings = {
   phone: '+502-51850811',
   address: '3ra Calle E 14-70, Sector B7, San Cristobal II, Zona 8 De Mixco, Guatemala',
   socials: {} as Record<string, string>,
+  // Header labels from the redesign (navigation.md). The /contact-us entry is shown as the header's "Contact Us" button.
   nav: [
     { label: 'Products', href: '/our-products' },
     { label: 'Projects', href: '/our-projects' },
-    { label: 'Our Vision', href: '/our-vision' },
-    { label: 'About Us', href: '/about-us' },
-    { label: 'Our Team', href: '/our-team' },
-    { label: 'Blog & Updates', href: '/blog' },
+    { label: 'Our Focus', href: '/our-vision' },
+    { label: 'About', href: '/about-us' },
+    { label: 'Team', href: '/our-team' },
+    { label: 'Blog', href: '/blog' },
     { label: 'Contact Us', href: '/contact-us' },
   ],
   footer: {
     tagline: 'Technology for the way people move, pay and trade.',
+    // footer.md: Company / Products / (Contact: built from the email and office phones) / Legal.
     columns: [
       {
-        title: 'COMPANY',
+        title: 'Company',
         links: [
           { label: 'Our Vision', href: '/our-vision' },
           { label: 'About Us', href: '/about-us' },
           { label: 'Our Team', href: '/our-team' },
           { label: 'Our Projects', href: '/our-projects' },
           { label: 'Blog & Updates', href: '/blog' },
-          { label: 'Contact Us', href: '/contact-us' },
         ],
       },
       {
-        title: 'PRODUCTS',
+        title: 'Products',
         links: [
+          { label: 'All products', href: '/our-products' },
           { label: 'Cashless Bus Fare Platform', href: '/our-products' },
-          { label: 'Payment / Money Transfer', href: '/our-products' },
+          { label: 'Payment / Money Transfer', href: '/our-products?product=money-transfer' },
         ],
       },
       {
-        title: 'LEGAL',
+        title: 'Legal',
         links: [
           { label: 'Privacy Policy', href: '/privacy-policy' },
           { label: 'Terms of Use', href: '/terms-of-use' },

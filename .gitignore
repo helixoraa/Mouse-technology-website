@@ -16,3 +16,5 @@ qa-screenshots
 *.tsbuildinfo
 !.env.production.example
 .vercel
+test-results
+playwright-report

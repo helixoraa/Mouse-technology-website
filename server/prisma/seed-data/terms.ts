@@ -12,8 +12,8 @@ const terms: PageSeed = {
       key: 'hero',
       order: 1,
       content: {
-        eyebrow: 'MAOUAJ  /  TERMS OF USE',
-        title: [{ text: 'A clearer way\nto understand our ' }, { text: 'terms', accent: true }, { text: '.' }],
+        eyebrow: 'Terms of use',
+        title: [{ text: 'A clearer way to understand our ' }, { text: 'terms', accent: true }, { text: '.' }],
         lead: 'A straightforward guide to using the MAOUAJ Technology website, its content and external links.',
       },
     },

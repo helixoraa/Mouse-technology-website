@@ -48,7 +48,20 @@
     "tlds",
     "Uzair",
     "Hameed",
-    "Saleh"
+    "Saleh",
+    "faststart",
+    "veryfast",
+    "swipeable",
+    "waitlist",
+    "Amira",
+    "Asbaat",
+    "Moauj",
+    "maryam",
+    "maryamfoods",
+    "Namecheap",
+    "privateemail",
+    "SSSE",
+    "WCAG"
   ],
   "ignoreWords": ["technologys"],
   "flagWords": ["hussain", "muallima", "muallema", "moallima", "hosain", "hussainandmuallima"]

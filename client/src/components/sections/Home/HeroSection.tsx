@@ -1,177 +1,102 @@
-import { Link } from 'react-router-dom';
-import { HeroShell } from '@/components/layout/HeroShell';
-import { Segments } from '@/components/ui/Heading';
-import ellipseHero from '@/assets/svg/home-ellipse-hero.svg';
-import ellipseSmall from '@/assets/svg/home-ellipse-small.svg';
-import arrowDark from '@/assets/svg/home-arrow-dark.svg';
-import orbLarge from '@/assets/svg/home-glass-orb-large.svg';
-import orbHighlight from '@/assets/svg/home-orb-highlight.svg';
-import orbSmall from '@/assets/svg/home-glass-orb-small.svg';
-import orbHighlightSmall from '@/assets/svg/home-orb-highlight-small.svg';
-import check from '@/assets/svg/home-check.svg';
-import fareDot from '@/assets/svg/home-fare-dot.svg';
-import sheenA from '@/assets/svg/home-sheen-a.svg';
-import sheenB from '@/assets/svg/home-sheen-b.svg';
-import contactless from '@/assets/svg/home-contactless-lg.svg';
-import stepDot from '@/assets/svg/home-step-dot.svg';
-import stepDotOff from '@/assets/svg/home-step-dot-off.svg';
-import liveDot from '@/assets/svg/home-live-dot.svg';
-import { ScaledStage } from './ScaledStage';
+import { BackgroundVideo } from '@/components/ds/BackgroundVideo';
+import { Button } from '@/components/ds/Button';
 import type { HeroContent } from './types';
 
-/** Hero visual stage: phone, transit card, transfer card and floating chip (Figma "Hero visual stage"). Canvas is shifted +40px so the chip's negative offset fits. */
-function HeroStage({ c }: { c: HeroContent }) {
-  const { phone, card, transfer } = c;
+const AVATARS = [1, 2, 3, 4, 5].map((n) => `/design/avatar-${n}.webp`);
+
+/** Hand-drawn swoosh under the last gradient word ("trade"). */
+function Swoosh() {
   return (
-    <ScaledStage width={650} height={660}>
-      <div className="absolute left-[420px] top-[10px] size-[210px]">
-        <img src={orbLarge} alt="" className="absolute inset-0 size-full max-w-none" />
-      </div>
-      <div className="absolute left-[465px] top-[42px] h-9 w-20">
-        <div className="absolute inset-[-25%_-11.25%]">
-          <img src={orbHighlight} alt="" className="size-full max-w-none" />
-        </div>
-      </div>
-      <div className="absolute left-[50px] top-[520px] size-[92px]">
-        <img src={orbSmall} alt="" className="absolute inset-0 size-full max-w-none" />
-      </div>
-      <div className="absolute left-[68px] top-[534px] h-4 w-[30px]">
-        <div className="absolute inset-[-31.25%_-16.67%]">
-          <img src={orbHighlightSmall} alt="" className="size-full max-w-none" />
-        </div>
-      </div>
-
-      {/* Phone */}
-      <div className="absolute left-[210px] top-[70px] flex h-[520px] w-[262px] flex-col items-start gap-3.5 rounded-[40px] border-[1.5px] border-white/20 bg-mock-phone p-[18px] drop-shadow-mock-phone">
-        <div className="flex w-full items-center justify-between">
-          <p className="text-xs font-semibold text-text-onDark">{phone.time}</p>
-          <div className="h-3.5 w-[46px] rounded-[7px] bg-white/[0.12]" />
-        </div>
-        <p className="text-[13px] font-medium text-mock-muted">{phone.title}</p>
-        <div className="flex items-center gap-3">
-          <div className="flex items-start rounded-pill bg-mock-check p-[9px]">
-            <img src={check} alt="" className="size-5" />
-          </div>
-          <div className="flex flex-col gap-0.5">
-            <p className="text-lg font-bold text-text-onDark">{phone.resultTitle}</p>
-            <p className="text-xs text-mock-muted">{phone.resultText}</p>
-          </div>
-        </div>
-        <div className="flex w-full flex-col gap-1.5 rounded-[22px] bg-mock-balance p-[18px]">
-          <p className="text-xs text-mock-pale">{phone.balanceLabel}</p>
-          <p className="text-[34px] font-extrabold tracking-[-0.02em] text-text-onDark">{phone.balance}</p>
-          <div className="flex gap-1.5">
-            <div className="h-[5px] w-[34px] rounded-[3px] bg-white/90" />
-            <div className="h-[5px] w-[34px] rounded-[3px] bg-white/40" />
-            <div className="h-[5px] w-[34px] rounded-[3px] bg-white/40" />
-          </div>
-        </div>
-        <p className="text-[13px] font-semibold text-mock-label">{phone.recentTitle}</p>
-        {phone.rows.map((r, i) => (
-          <div key={i} className="flex w-full items-center justify-between rounded-[14px] bg-white/5 px-3.5 py-3">
-            <div className="flex items-center gap-2.5">
-              <img src={fareDot} alt="" className="size-[22px]" />
-              <p className="text-[13px] font-medium text-text-onDark">{r.label}</p>
-            </div>
-            <p className="text-xs text-mock-cyan">{r.status}</p>
-          </div>
-        ))}
-      </div>
-
-      {/* Transit card */}
-      <div className="absolute left-[30px] top-[318.47px] flex h-[258.249px] w-[353.758px] items-center justify-center">
-        <div className="-rotate-12">
-          <div className="relative h-[196px] w-[320px] overflow-hidden rounded-[26px] border-[1.2px] border-white/35 bg-mock-card shadow-mock-card-lg">
-            <img src={sheenA} alt="" className="absolute left-[148.8px] top-[-111.2px] size-[240px] max-w-none" />
-            <img src={sheenB} alt="" className="absolute left-[-71.2px] top-[98.8px] size-[180px] max-w-none" />
-            <img src={contactless} alt="" className="absolute left-[24.8px] top-[22.8px] size-[34px]" />
-            <p className="absolute left-[72.8px] top-[32.8px] text-[11px] font-semibold tracking-[0.18em] text-mock-cardText">
-              {card.label}
-            </p>
-            <div className="absolute left-[24.8px] top-[90.8px] h-8 w-11 rounded-[7px] bg-mock-chip" />
-            <p className="absolute left-[24.8px] top-[144.8px] text-[22px] font-extrabold tracking-[0.1em] text-text-onDark">
-              {card.brand}
-            </p>
-            <p className="absolute left-[230.8px] top-[150.8px] text-xs font-medium text-mock-pale">{card.tap}</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Transfer glass card */}
-      <div className="absolute left-[360px] top-[470px] flex h-[176px] w-[290px] flex-col items-start gap-3 rounded-3xl border border-white/[0.22] bg-white/[0.08] p-5 drop-shadow-mock-glass backdrop-blur-[12px]">
-        <div className="flex w-full items-center justify-between">
-          <p className="text-[15px] font-bold text-text-onDark">{transfer.title}</p>
-          <span className="flex items-start rounded-pill bg-mock-violetChip px-2.5 py-1 text-[10.5px] font-semibold text-mock-violet">
-            {transfer.status}
-          </span>
-        </div>
-        {transfer.rows.map((r) => (
-          <div key={r.label} className="flex w-full items-start justify-between text-xs">
-            <p className="text-text-muted">{r.label}</p>
-            <p className="font-medium text-text-onDark">{r.value}</p>
-          </div>
-        ))}
-        <div className="flex w-full items-center justify-between">
-          <img src={stepDot} alt="" className="size-3" />
-          <div className="h-[3px] w-20 rounded-sm bg-mock-cyan" />
-          <img src={stepDot} alt="" className="size-3" />
-          <div className="h-[3px] w-20 rounded-sm bg-white/20" />
-          <img src={stepDotOff} alt="" className="size-3" />
-        </div>
-        <div className="flex w-full items-start justify-between text-[10.5px] text-mock-muted">
-          {transfer.steps.map((s) => (
-            <p key={s}>{s}</p>
-          ))}
-        </div>
-      </div>
-
-      {/* Floating chip */}
-      <div className="absolute left-0 top-[90px] flex items-center gap-2.5 rounded-pill border border-white/20 bg-white/[0.08] px-4 py-2.5 backdrop-blur-[12px]">
-        <img src={liveDot} alt="" className="size-2" />
-        <p className="whitespace-nowrap text-[12.5px] font-semibold text-text-onDark">{c.floatingChip}</p>
-      </div>
-    </ScaledStage>
+    <svg
+      aria-hidden
+      viewBox="0 0 198 7"
+      fill="none"
+      preserveAspectRatio="none"
+      className="absolute -bottom-[0.06em] left-[2%] h-[0.09em] w-[96%]"
+    >
+      <defs>
+        <linearGradient id="hero-swoosh" x1="0" x2="198" y1="0" y2="0" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#7AA8FF" />
+          <stop offset="1" stopColor="#9D8BFF" />
+        </linearGradient>
+      </defs>
+      <path d="M1.5 5.5C40 1.8 120 0.6 196.5 3.2" stroke="url(#hero-swoosh)" strokeWidth="3" strokeLinecap="round" />
+    </svg>
   );
 }
 
+/**
+ * Home hero (home.md "Frame" 1440×900): the card-on-bus clip full bleed under navy gradients, avatars + audience line,
+ * the 81px headline with gradient accent words (a swoosh under the last), the lead and two pill buttons.
+ */
 export function HeroSection({ content }: { content: HeroContent }) {
+  const lastAccent = content.headline.map((s) => !!s.accent).lastIndexOf(true);
   return (
-    <HeroShell
-      ellipse={ellipseHero}
-      smallEllipse={ellipseSmall}
-      ellipseClass="left-[760px] top-[20px]"
-      smallEllipseClass="left-[980px] top-[380px]"
-      className="xl:h-[860px]"
-      contentClass="gap-12 xl:gap-6"
+    <section
+      aria-labelledby="hero-heading"
+      className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-ds-navy text-white lg:min-h-[900px]"
     >
-      {/* Copy and stage share one grid cell: the stage fills the right half (650 wide at 1440) and the headline may run
-          over its empty left edge, as in the design, while both stay vertically centred and fluid. */}
-      <div className="flex flex-col gap-10 pb-4 lg:grid lg:items-center lg:pb-0">
-        <div className="relative z-10 flex flex-col items-start gap-[26px] lg:max-w-[calc(50%-theme(spacing.6))] lg:[grid-area:1/1] xl:max-w-none">
-          <h1 className="max-w-[700px] text-[40px] xl:max-w-[calc(700em/68)] font-bold leading-[1.15] tracking-[-0.03em] text-white sm:text-[52px] xl:text-[60px] xl:leading-[80px] 2xl:text-[68px] 2xl:leading-[90px]">
-            <Segments parts={content.headline} accentClass="text-brand-sky" />
-          </h1>
-          <p className="max-w-[594px] text-lg leading-7 text-white xl:text-xl">{content.lead}</p>
-          <div className="flex flex-wrap gap-3.5">
-            <Link
-              to={content.primaryCta.href}
-              className="flex items-center gap-2.5 rounded-pill bg-white px-[26px] py-[15px] text-[14.5px] font-semibold text-ink transition-colors hover:bg-surface-tint active:bg-line"
-            >
-              {content.primaryCta.label}
-              <img src={arrowDark} alt="" className="size-[15px]" />
-            </Link>
-            <Link
-              to={content.secondaryCta.href}
-              className="flex items-center rounded-pill border border-white/45 px-[26px] py-[15px] text-[14.5px] font-semibold text-text-onDark transition-colors hover:bg-white/10 active:bg-white/20"
-            >
-              {content.secondaryCta.label}
-            </Link>
+      <BackgroundVideo name="pay-card-on-bus" full priority className="-z-20" />
+      <div aria-hidden className="absolute inset-0 -z-10">
+        <div
+          className="absolute inset-0"
+          style={{ background: 'linear-gradient(90deg, rgba(5,10,24,0.92) 0%, rgba(5,10,24,0.7) 45%, rgba(5,10,24,0.15) 100%)' }}
+        />
+        <div
+          className="absolute inset-x-0 top-0 h-48"
+          style={{ background: 'linear-gradient(180deg, rgba(5,10,24,0.7), rgba(5,10,24,0))' }}
+        />
+        <div
+          className="absolute inset-x-0 bottom-0 h-2/3"
+          style={{ background: 'linear-gradient(0deg, rgba(5,10,24,0.95), rgba(5,10,24,0))' }}
+        />
+      </div>
+
+      <div className="ds-container flex flex-1 flex-col justify-end gap-7 pb-14 pt-[121px] sm:pb-20 lg:gap-8 lg:px-20 lg:pb-[104px] xl:px-20">
+        <div className="flex flex-wrap items-center gap-3.5">
+          <ul className="flex" aria-hidden>
+            {AVATARS.map((src, i) => (
+              <li key={src} className={i ? '-ml-4' : undefined}>
+                <img
+                  src={src}
+                  alt=""
+                  width={48}
+                  height={48}
+                  className="size-10 rounded-full border-2 border-ds-navy object-cover sm:size-12"
+                />
+              </li>
+            ))}
+          </ul>
+          <div className="flex flex-col gap-0.5">
+            <p className="text-[15px] font-semibold leading-6 sm:text-base">{content.audienceTitle ?? 'Built for people on the move'}</p>
+            <p className="text-[13px] font-semibold leading-4 text-white/80">{content.audienceText ?? 'Riders, senders and businesses'}</p>
           </div>
         </div>
-        <div className="mx-auto w-full max-w-[650px] lg:mx-0 lg:w-1/2 lg:max-w-none lg:justify-self-end lg:[grid-area:1/1]">
-          <HeroStage c={content} />
+
+        <h1 id="hero-heading" className="t-display max-w-[1064px] [text-wrap:balance]">
+          {content.headline.map((s, i) =>
+            s.accent ? (
+              <span key={i} className={i === lastAccent ? 'relative inline-block pb-[0.08em] text-accent-dark' : 'text-accent-dark'}>
+                {s.text}
+                {i === lastAccent && <Swoosh />}
+              </span>
+            ) : (
+              <span key={i}>{s.text}</span>
+            ),
+          )}
+        </h1>
+
+        <p className="max-w-[640px] text-base leading-[1.6] text-white/90 sm:text-lg lg:text-[19px]">{content.lead}</p>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <Button variant="white" size="lg" href={content.primaryCta.href} circleIcon="arrow-right" className="shadow-ds-md">
+            {content.primaryCta.label}
+          </Button>
+          <Button variant="outline-dark" href={content.secondaryCta.href} className="min-h-[53px] bg-black/25">
+            {content.secondaryCta.label}
+          </Button>
         </div>
       </div>
-    </HeroShell>
+    </section>
   );
 }

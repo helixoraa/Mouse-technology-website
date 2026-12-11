@@ -1,7 +1,7 @@
 import type { PageSeed } from './types.js';
 import { talkCta } from './shared-inner.js';
 
-/** Our Vision frame (Figma 19:1163). */
+/** Our Focus (design our-focus.md; URL /our-vision, /our-focus redirects here). */
 const vision: PageSeed = {
   page: 'vision',
   seo: {
@@ -13,7 +13,7 @@ const vision: PageSeed = {
       key: 'hero',
       order: 1,
       content: {
-        eyebrow: 'Our Vision',
+        eyebrow: 'Our focus',
         title: [{ text: 'Making everyday movement, payments and commerce ' }, { text: 'easier', accent: true }, { text: '.' }],
         lead: 'Our ambition is to make transport, payments and commerce easier through practical technology.',
       },
@@ -22,14 +22,21 @@ const vision: PageSeed = {
       key: 'vision-mission',
       order: 2,
       content: {
+        eyebrow: 'Vision & mission',
+        heading: 'Practical technology for everyday life',
         vision: {
-          label: 'Our Vision',
+          label: 'Our vision',
           text: 'To make everyday movement, payments and commerce easier to access and simpler to use through practical digital technology.',
         },
         mission: {
-          label: 'Our Mission',
+          label: 'Our mission',
           text: 'To develop useful technology products that address everyday needs for people and businesses, beginning with cashless bus travel and digital money transfers.',
         },
+        stats: [
+          { value: '3', title: 'Everyday needs', text: 'Move, pay and trade. Transport, payments and commerce shape everything we build.' },
+          { value: '2', title: 'In development', text: 'Cashless bus travel and digital money transfers come first.' },
+          { value: '2', title: 'Planned next', text: 'Ride-hailing and e-commerce, each with its own service proposition.' },
+        ],
       },
     },
     {
@@ -37,7 +44,7 @@ const vision: PageSeed = {
       order: 3,
       content: {
         header: {
-          title: [{ text: 'Move, ' }, { text: 'pay', accent: true }, { text: ' and trade' }],
+          title: [{ text: 'Move, pay and trade' }],
           subtitle: 'Transport, payments and commerce',
           description: 'Three everyday needs shape the products and business interests behind MAOUAJ Technology.',
         },
@@ -47,9 +54,28 @@ const vision: PageSeed = {
             word: 'Move',
             title: 'Transportation',
             text: 'Cashless fare payments that connect passengers, balances and operators.',
+            action: 'Tap card',
+            activity: 'Processing route tap fare',
+            state: 'Working…',
           },
-          { icon: 'pay', word: 'Pay', title: 'Payments', text: 'A clearer way to send money, review details and follow progress.' },
-          { icon: 'trade', word: 'Trade', title: 'Commerce', text: 'Future e-commerce and an existing wholesale spice export business.' },
+          {
+            icon: 'pay',
+            word: 'Pay',
+            title: 'Payments',
+            text: 'A clearer way to send money, review details and follow progress.',
+            action: 'Send money',
+            activity: 'Reviewing transfer details',
+            state: 'Working…',
+          },
+          {
+            icon: 'trade',
+            word: 'Trade',
+            title: 'Commerce',
+            text: 'Future e-commerce and an existing wholesale spice export business.',
+            action: 'Browse',
+            activity: 'Listing seller products',
+            state: 'Planned',
+          },
         ],
       },
     },
@@ -58,7 +84,7 @@ const vision: PageSeed = {
       order: 4,
       content: {
         header: {
-          title: [{ text: 'From vision to ' }, { text: 'products', accent: true }],
+          title: [{ text: 'From vision to products' }],
           subtitle: 'Where we begin, and what comes next',
           description:
             'We are beginning with cashless bus travel and digital money transfers, with ride-hailing and e-commerce planned next.',

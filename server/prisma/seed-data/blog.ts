@@ -1,6 +1,6 @@
 import type { PageSeed } from './types.js';
 
-/** Blog & Updates frame (Figma 19:256). Posts themselves live in collections.ts (Post model). */
+/** Blog outline (Figma: Blog — All / Product explainers / Company news). Posts themselves live in collections.ts (Post model). */
 const blog: PageSeed = {
   page: 'blog',
   seo: {
@@ -12,17 +12,19 @@ const blog: PageSeed = {
       key: 'hero',
       order: 1,
       content: {
-        eyebrow: 'Blog & Updates',
-        title: [{ text: 'Recent updates and\n' }, { text: 'project news.', accent: true }],
+        eyebrow: 'Blog & updates',
+        title: [{ text: 'Recent updates and ' }, { text: 'project news.', accent: true }],
         lead: 'Explore product explanations, project progress and company news from MAOUAJ Technology.',
+        primaryCta: { label: 'Read the latest', href: '#articles' },
       },
     },
     {
       key: 'articles',
       order: 2,
       content: {
-        filters: ['All', 'Product explainers', 'Project updates', 'Company news'],
-        readLabel: 'Read article',
+        filters: ['All', 'Product explainers', 'Company news'],
+        latestLabel: 'Latest',
+        comingSoonLabel: 'Full article coming soon',
         emptyTitle: 'More articles soon',
         emptyText: 'New explainers and updates will appear here as our projects progress.',
         prevLabel: 'Prev',
@@ -70,7 +72,7 @@ export const blogPosts = [
     id: 'seed-post-blog-company-news',
     slug: 'maouaj-technologys-current-projects-and-future-plans',
     title: 'MAOUAJ Technology’s current projects and future plans',
-    category: 'Company News',
+    category: 'Company news',
     excerpt: 'Our current priorities in bus fares and payments, and what comes next in ride-hailing and e-commerce.',
     image: '/uploads/seed/blog-laptop.webp',
     author: 'MAOUAJ Technology Team',

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Plugin } from 'vite';
-import type { OutputAsset } from 'rollup';
+import type { OutputAsset, OutputBundle, OutputChunk } from 'rollup';
 import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SHARE_IMAGE, SITE_NAME } from '../src/lib/seo-defaults';
 import { PRIVATE_PATH_PREFIXES, PUBLIC_ROUTES } from '../src/lib/routes';
 import { applyPageMeta, loadPageMeta, loadSnapshotPageMeta, type PageMetaResult } from './page-seo';
@@ -68,6 +68,43 @@ export function buildPageHtml(indexHtml: string, siteUrl: string, pagePath: stri
  * The app shell marked noindex, without canonical or og:url. Used for 404.html (hosts serve it with status 404 for
  * every unknown URL) and admin/index.html (the admin portal must never be indexed or claim the home page's canonical).
  */
+/** The page component file of each public page (App.tsx lazy-loads ./pages/<Name>Page). */
+const PAGE_FILE: Record<string, string> = {
+  home: 'HomePage',
+  products: 'ProductsPage',
+  projects: 'ProjectsPage',
+  vision: 'VisionPage',
+  about: 'AboutPage',
+  team: 'TeamPage',
+  blog: 'BlogPage',
+  contact: 'ContactPage',
+  privacy: 'PrivacyPage',
+  terms: 'TermsPage',
+};
+
+/**
+ * Preload hints for one public page, so the browser does not wait for the main bundle before asking for the rest:
+ * the page's own lazy chunk (+ the chunks it imports) and the API responses every page renders with (site settings,
+ * the homepage sections used by the shared closing sections, and the page's own sections). The fetches use
+ * credentials: 'include', hence crossorigin="use-credentials" so the preloaded responses are reused.
+ */
+export function buildPreloads(bundle: OutputBundle, page: string, withApi: boolean): string {
+  const tags: string[] = [];
+  const entry = Object.values(bundle).find(
+    (c): c is OutputChunk => c.type === 'chunk' && !!c.facadeModuleId?.replace(/\\/g, '/').endsWith(`/pages/${PAGE_FILE[page]}.tsx`),
+  );
+  if (entry) {
+    const main = Object.values(bundle).find((c): c is OutputChunk => c.type === 'chunk' && c.isEntry);
+    const skip = new Set([main?.fileName, ...(main?.imports ?? [])]);
+    for (const f of [entry.fileName, ...entry.imports])
+      if (!skip.has(f)) tags.push(`<link rel="modulepreload" crossorigin href="/${f}" />`);
+  }
+  if (withApi)
+    for (const api of new Set(['/api/site', '/api/pages/home', `/api/pages/${page}`]))
+      tags.push(`<link rel="preload" href="${api}" as="fetch" crossorigin="use-credentials" />`);
+  return tags.map((t) => `    ${t}\n`).join('');
+}
+
 export function buildNoindexHtml(indexHtml: string): string {
   return indexHtml
     .replace(/\s*<link rel="canonical"[^>]*>/, '')
@@ -110,12 +147,15 @@ export function seoPlugin(siteUrl: string, clientDir: string, options: { staticC
       checkHostingRoutes(clientDir);
       if (!isBuild) return; // dev server: <Seo> sets the titles in the browser
       // SEO_SOURCE=snapshot: for builds that can't reach the database (server Docker image); the site itself stays live.
-      pageMeta = options.staticContent || process.env.SEO_SOURCE === 'snapshot'
-        ? loadSnapshotPageMeta(path.resolve(clientDir, 'src/content/static-content.json'))
-        : await loadPageMeta(process.env.DATABASE_URL);
+      pageMeta =
+        options.staticContent || process.env.SEO_SOURCE === 'snapshot'
+          ? loadSnapshotPageMeta(path.resolve(clientDir, 'src/content/static-content.json'))
+          : await loadPageMeta(process.env.DATABASE_URL);
       if (pageMeta.warning) console.warn(`\n[maouaj-seo] WARNING: ${pageMeta.warning}.`);
       const rows = PUBLIC_ROUTES.map(({ path: p, page }) => `  ${p.padEnd(16)} ${pageMeta!.pages[page].title}`);
-      console.log(`[maouaj-seo] Page titles in the HTML (${{ cms: 'from the CMS', snapshot: 'from the static snapshot', fallback: 'fallback' }[pageMeta.source]}):\n${rows.join('\n')}`);
+      console.log(
+        `[maouaj-seo] Page titles in the HTML (${{ cms: 'from the CMS', snapshot: 'from the static snapshot', fallback: 'fallback' }[pageMeta.source]}):\n${rows.join('\n')}`,
+      );
     },
     transformIndexHtml: {
       order: 'pre',
@@ -133,12 +173,15 @@ export function seoPlugin(siteUrl: string, clientDir: string, options: { staticC
       const html = String(index.source);
       const meta = pageMeta?.pages;
       if (!meta) throw new Error('maouaj-seo: page titles were not loaded');
+      // API preloads only where the API is on this origin (not in the static version, which has no API).
+      const withApi = !options.staticContent && !process.env.VITE_API_URL;
+      const preload = (h: string, page: string) => h.replace(/\n\s*<\/head>/, `\n${buildPreloads(bundle, page, withApi)}  </head>`);
       for (const { path: pagePath, page } of PUBLIC_ROUTES) {
         if (pagePath === '/') {
-          index.source = applyPageMeta(html, meta[page]); // index.html itself already carries the home canonical
+          index.source = preload(applyPageMeta(html, meta[page]), page); // index.html itself already carries the home canonical
           continue;
         }
-        const pageHtml = applyPageMeta(buildPageHtml(html, siteUrl, pagePath), meta[page]);
+        const pageHtml = preload(applyPageMeta(buildPageHtml(html, siteUrl, pagePath), meta[page]), page);
         this.emitFile({ type: 'asset', fileName: `${pagePath.slice(1)}/index.html`, source: pageHtml });
       }
       // 404 and admin keep the site-wide default title and description.

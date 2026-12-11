@@ -1,6 +1,5 @@
 import type { Segment } from '@/lib/types';
-import { SectionHeader } from '@/components/ui/SectionHeader';
-import { StatusChip } from '@/components/ui/StatusChip';
+import { Accent, Chip, SplitHeader } from '@/components/ds/Text';
 
 export interface PlannedProductsContent {
   title: Segment[];
@@ -9,25 +8,28 @@ export interface PlannedProductsContent {
   items: { title: string; status: string; text: string }[];
 }
 
-/** "More technology to come" — planned products. */
+/**
+ * "More technology to come": not in the products frames, kept from the CMS as a compact row after the product tabs
+ * so the planned products stay on the page. Same split header as the bento, two light cards.
+ */
 export function PlannedProducts({ content }: { content?: PlannedProductsContent }) {
   if (!content) return null;
   return (
-    <section className="bg-surface-soft px-5 py-16 md:px-10 xl:px-gutter xl:py-[110px]" aria-label="Planned products">
-      <div className="mx-auto flex max-w-page flex-col gap-14">
-        <SectionHeader title={content.title} subtitle={content.subtitle} description={content.description} />
-        <div className="grid gap-5 md:grid-cols-2">
+    <section aria-labelledby="planned-heading" className="border-t border-ds-line bg-white py-16 lg:py-24">
+      <div className="ds-container flex flex-col gap-8 lg:gap-10">
+        <SplitHeader id="planned-heading" eyebrow={content.subtitle} title={<Accent parts={content.title} />} intro={content.description} />
+        <ul className="grid gap-4 md:grid-cols-2 lg:gap-5">
           {content.items.map((it) => (
-            <article key={it.title} className="flex min-h-[172px] flex-col gap-3.5 rounded-xl2 border border-line bg-white p-9 shadow-card">
-              {/* Status above the title until 1024 so the title keeps the card width; side by side from 1024. */}
-              <div className="flex flex-col-reverse items-start gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
-                <h3 className="text-[26px] font-extrabold leading-8 tracking-[-0.01em] text-ink">{it.title}</h3>
-                <StatusChip label={it.status} />
-              </div>
-              <p className="text-base leading-6 text-ink-500">{it.text}</p>
-            </article>
+            <li
+              key={it.title}
+              className="flex flex-col gap-3 rounded-ds-lg border border-ds-line bg-ds-canvas p-6 transition-shadow duration-200 hover:shadow-ds-md md:p-8"
+            >
+              <Chip dot="violet">{it.status}</Chip>
+              <h3 className="t-h3 text-ds-navy">{it.title}</h3>
+              <p className="text-[15px] leading-[1.6] text-ds-body">{it.text}</p>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );
