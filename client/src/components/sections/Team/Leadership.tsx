@@ -1,69 +1,69 @@
 import type { Segment } from '@/lib/types';
 import { mediaUrl, retinaSrcSet } from '@/lib/api';
-import { SectionHeader } from '@/components/ui/SectionHeader';
-import { InnerBand } from '../InnerBand';
+import { plain, SplitHeader } from '@/components/ds/Text';
 
 export interface LeadershipContent {
-  header: { title: Segment[]; subtitle: string; description?: string };
+  header: { title: Segment[] | string; subtitle: string; description?: string };
   image: string;
   /** 2x version of `image` (srcset). */
   image2x?: string;
-  /** The photo's own size: when set, the whole photo is shown in its own shape (no crop) with the name/title below. */
   imageWidth?: number;
   imageHeight?: number;
   imageAlt: string;
-  /** The person in the photo, shown below it like the team cards. */
   name?: string;
   title?: string;
+  /** The white chip on the photo (team.md "Founder"). */
+  badge?: string;
   paragraphs: string[];
 }
 
-export function Leadership({ content }: { content: LeadershipContent }) {
-  const [lead, ...rest] = content.paragraphs;
+export const leaderSrcSet = (content: LeadershipContent) => {
   const src = mediaUrl(content.image);
-  const srcSet = content.image2x ? `${src} 1x, ${mediaUrl(content.image2x)} 2x` : retinaSrcSet(src);
-  const portrait = !!(content.imageWidth && content.imageHeight);
+  return content.image2x ? `${src} 1x, ${mediaUrl(content.image2x)} 2x` : retinaSrcSet(src);
+};
+
+/**
+ * team.md "Our leadership": split header, then the founder card (1180×664): photo on the left with a "Founder" chip,
+ * role, 40px name and the paragraphs on the right. Stacked below 1024.
+ */
+export function Leadership({ content, intro }: { content: LeadershipContent; intro?: string }) {
+  const src = mediaUrl(content.image);
   return (
-    <InnerBand tone="soft">
-      <SectionHeader {...content.header} />
-      <div className="flex flex-col items-center gap-10 lg:grid lg:grid-cols-[minmax(0,552fr)_minmax(0,648fr)] lg:gap-24">
-        {portrait ? (
-          // The whole photo in its own shape (no crop), the person's name and title below it.
-          <figure className="flex w-full max-w-[552px] flex-col items-center gap-5 lg:max-w-[400px] lg:justify-self-start">
-            <img
-              src={src}
-              srcSet={srcSet}
-              alt={content.imageAlt}
-              width={content.imageWidth}
-              height={content.imageHeight}
-              className="h-auto w-full rounded-xl4 border border-white/25"
-            />
-            {content.name && (
-              <figcaption className="flex w-full flex-col items-center gap-1.5 text-center">
-                <span className="text-[22px] font-bold text-ink">{content.name}</span>
-                {content.title && <span className="text-sm font-semibold text-brand">{content.title}</span>}
-              </figcaption>
-            )}
-          </figure>
-        ) : (
+    <div className="flex flex-col gap-12">
+      <SplitHeader
+        id="team-leadership"
+        eyebrow={plain(content.header.title)}
+        title={content.header.subtitle}
+        intro={content.header.description ?? intro}
+      />
+      <article className="grid overflow-hidden rounded-ds-xl bg-white shadow-ds-md lg:grid-cols-[531fr_649fr]">
+        <div className="relative aspect-[531/664] bg-ds-tintCool max-lg:max-h-[560px] max-lg:w-full">
           <img
             src={src}
-            srcSet={srcSet}
+            srcSet={leaderSrcSet(content)}
             alt={content.imageAlt}
-            width={552}
-            height={451}
-            className="aspect-[552/451] h-auto w-full max-w-[552px] rounded-xl4 border border-white/25 object-cover lg:max-w-none"
+            width={content.imageWidth ?? 531}
+            height={content.imageHeight ?? 664}
+            loading="lazy"
+            decoding="async"
+            className="absolute inset-0 size-full object-cover object-top"
           />
-        )}
-        <div className="flex min-w-0 flex-col gap-6 text-xl text-ink">
-          <p className="font-medium leading-[30px]">{lead}</p>
-          {rest.map((p) => (
-            <p key={p} className="font-normal leading-[27px]">
-              {p}
-            </p>
-          ))}
+          <span className="absolute left-5 top-5 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-ds-navy">
+            {content.badge ?? 'Founder'}
+          </span>
         </div>
-      </div>
-    </InnerBand>
+        <div className="flex flex-col justify-center gap-4 p-7 sm:p-10 lg:px-12 xl:px-[48px]">
+          {content.title && <p className="t-eyebrow text-ds-blueText">{content.title}</p>}
+          {content.name && (
+            <h3 className="text-[32px] font-semibold leading-[1.5] tracking-[-0.03em] text-ds-navy sm:text-[40px]">{content.name}</h3>
+          )}
+          <div className="flex flex-col gap-4 text-base leading-[1.6] text-ds-body">
+            {content.paragraphs.map((p) => (
+              <p key={p}>{p}</p>
+            ))}
+          </div>
+        </div>
+      </article>
+    </div>
   );
 }

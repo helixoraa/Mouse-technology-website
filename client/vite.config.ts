@@ -17,9 +17,10 @@ export default defineConfig(({ mode }) => {
     resolve: { alias: { '@': path.resolve(__dirname, 'src'), '@shared': path.resolve(__dirname, '../server/src/shared') } },
     server: {
       port: 5173,
+      // API_PROXY_TARGET: another API address for local previews (default: the API from `npm run dev`).
       proxy: {
-        '/api': 'http://localhost:4000',
-        '/uploads': 'http://localhost:4000',
+        '/api': env.API_PROXY_TARGET || 'http://localhost:4000',
+        '/uploads': env.API_PROXY_TARGET || 'http://localhost:4000',
       },
     },
   };

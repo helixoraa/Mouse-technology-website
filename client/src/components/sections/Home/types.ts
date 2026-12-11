@@ -1,6 +1,9 @@
-import type { AnimationContent } from '@/components/ui/AnimatedMedia';
 import type { Segment } from '@/lib/types';
 
+/**
+ * Home section content (pages table, page "home"). Every field the redesign added is optional: a section falls back to
+ * the design text (screens/home.md) when the CMS has none, so older content and the static snapshot keep rendering.
+ */
 export interface Cta {
   label: string;
   href: string;
@@ -11,100 +14,80 @@ export interface HeroContent {
   lead: string;
   primaryCta: Cta;
   secondaryCta: Cta;
-  floatingChip: string;
-  phone: {
-    time: string;
-    title: string;
-    resultTitle: string;
-    resultText: string;
-    balanceLabel: string;
-    balance: string;
-    recentTitle: string;
-    rows: { label: string; status: string }[];
-  };
-  card: { label: string; brand: string; tap: string };
-  transfer: { title: string; status: string; rows: { label: string; value: string }[]; steps: string[] };
-}
-
-export interface BusVisualContent {
-  operatorTitle: string;
-  operatorText: string;
-  readerStatus: string;
-  readerHint: string;
-  cardLabel: string;
-  cardBrand: string;
-}
-
-export interface MoneyVisualContent {
-  panelTitle: string;
-  panelStatus: string;
-  rows: { label: string; value: string }[];
-  confirm: string;
-  trackerTitle: string;
-  trackerSteps: string[];
+  /** "Built for people on the move" / "Riders, senders and businesses" next to the avatars. */
+  audienceTitle?: string;
+  audienceText?: string;
 }
 
 export interface ProductItem {
-  key: 'bus' | 'payment';
+  key: 'bus' | 'payment' | string;
   title: string;
   text: string;
   journey: string[];
   features: string[];
-  note: string;
   cta: Cta;
-  visual: BusVisualContent & MoneyVisualContent;
+  /** Chip on the video ("In development"). */
+  status?: string;
 }
 
 export interface ProductsContent {
+  chip?: string;
   title: Segment[];
   intro: string;
+  /** "products" after the "02" counter. */
+  countLabel?: string;
   items: ProductItem[];
 }
 
+/** "Product overview": the bus fare route map. */
 export interface BusFareContent {
+  chip?: string;
   title: Segment[];
   lead: string;
-  animation: AnimationContent;
-  cards: { title: string; text: string }[];
+  hint?: string;
+  /** Alt text of the route map (it carries the passenger / bus / operator story). */
+  mapAlt?: string;
 }
 
+/** "How it works": the four money transfer steps. */
 export interface PaymentContent {
+  chip?: string;
   title: Segment[];
   lead: string;
-  animation: AnimationContent;
-  steps: { no: string; label: string }[];
+  steps: { no: string; label: string; text?: string }[];
 }
 
 export interface FocusContent {
+  chip?: string;
   title: Segment[];
-  subtitle: string;
   description: string;
   pillars: { icon: string; word: string; title: string; text: string }[];
+  cta?: Cta;
 }
 
 export interface ProjectsContent {
+  chip?: string;
   title: Segment[];
   lead: string;
-  items: { icon: string; title: string; text: string; textWidth?: number }[];
+  linkLabel?: string;
 }
 
 export interface FaqContent {
-  titleLines: Segment[];
+  chip?: string;
+  /** Old shape: one line per segment. */
+  titleLines?: Segment[];
+  title?: Segment[];
   lead: string;
+  contactLabel?: string;
+  contactHref?: string;
 }
 
 export interface BlogContent {
-  /** Slugs of the posts shown in the Home blog cards (in order). Falls back to the newest posts. */
+  /** Slugs of the posts shown in the Home blog tiles (in order). Falls back to the newest posts. */
   postSlugs?: string[];
   title: Segment[];
   lead: string;
   linkLabel: string;
   linkHref: string;
-}
-
-export interface ContactContent {
-  title: Segment[];
-  lead: string;
-  details: { icon: string; label: string; field: 'email' | 'phone' | 'address' }[];
-  form: import('../Contact/ContactForm').ContactFormContent;
+  readLabel?: string;
 }

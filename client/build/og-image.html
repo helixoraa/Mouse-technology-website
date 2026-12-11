@@ -1,13 +1,23 @@
-<!-- Source of public/og-image.jpg. Open in Chrome at a 1200x630 viewport, screenshot, save as JPEG ~q86 (must stay < 300 KB). -->
+<!-- Source of public/og-image.jpg. Render at a 1200x630 viewport (e.g. Playwright), screenshot, save as JPEG ~q86 (must stay < 300 KB). -->
 <!doctype html>
 <html>
   <head>
     <meta charset="utf-8" />
     <style>
       @font-face {
-        font-family: Manrope;
-        src: url(../public/fonts/manrope-latin-wght-normal.woff2) format('woff2-variations');
-        font-weight: 200 800;
+        font-family: Sora;
+        src: url(../public/fonts/sora-latin-600-normal.woff2) format('woff2');
+        font-weight: 600;
+      }
+      @font-face {
+        font-family: Sora;
+        src: url(../public/fonts/sora-latin-400-normal.woff2) format('woff2');
+        font-weight: 400;
+      }
+      @font-face {
+        font-family: 'Roboto Mono';
+        src: url(../public/fonts/roboto-mono-latin-500-normal.woff2) format('woff2');
+        font-weight: 500;
       }
       * {
         margin: 0;
@@ -20,127 +30,95 @@
         overflow: hidden;
       }
       body {
-        font-family: Manrope, sans-serif;
-        background: linear-gradient(to bottom, #050a18 0%, #0a1640 100%);
+        font-family: Sora, sans-serif;
+        background: #050a18;
         position: relative;
-        color: #eaf0ff;
+        color: #fff;
       }
       .glow {
         position: absolute;
-        border-radius: 50%;
-        filter: blur(90px);
-      }
-      .g1 {
-        width: 620px;
+        width: 900px;
         height: 620px;
-        right: -170px;
-        top: -230px;
-        background: radial-gradient(circle, rgba(47, 75, 255, 0.55), rgba(47, 75, 255, 0) 70%);
-      }
-      .g2 {
-        width: 560px;
-        height: 560px;
-        left: -220px;
-        bottom: -300px;
-        background: radial-gradient(circle, rgba(58, 140, 255, 0.4), rgba(58, 140, 255, 0) 70%);
-      }
-      .orb {
-        position: absolute;
-        width: 210px;
-        height: 210px;
-        right: 70px;
-        top: -60px;
+        right: -260px;
+        top: -200px;
         border-radius: 50%;
-        background: radial-gradient(circle at 35% 30%, #cfe3ff 0%, #6fb1ff 18%, #2f4bff 55%, #0a1e86 100%);
-        opacity: 0.9;
-        box-shadow: 0 30px 80px rgba(47, 75, 255, 0.45);
+        background: radial-gradient(closest-side, rgba(59, 108, 246, 0.55), rgba(106, 76, 224, 0.18) 60%, rgba(5, 10, 24, 0) 100%);
       }
-      .orb2 {
+      .grid {
         position: absolute;
-        width: 110px;
-        height: 110px;
-        left: 84px;
-        bottom: -34px;
-        border-radius: 50%;
-        background: radial-gradient(circle at 35% 30%, #9bd2ff 0%, #3a8cff 40%, #143c74 100%);
-        opacity: 0.75;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+        background-size: 60px 60px;
+        mask-image: radial-gradient(ellipse at 70% 30%, #000 10%, transparent 70%);
       }
       .wrap {
         position: absolute;
         inset: 0;
+        padding: 72px 80px;
         display: flex;
         flex-direction: column;
+        justify-content: space-between;
+      }
+      .lockup {
+        height: 64px;
+        width: auto;
+        align-self: flex-start;
+      }
+      .chip {
+        display: inline-flex;
         align-items: center;
-        justify-content: center;
-        text-align: center;
-        padding: 0 90px;
+        gap: 10px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: rgba(255, 255, 255, 0.06);
+        font:
+          500 15px 'Roboto Mono',
+          monospace;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #e8eeff;
+        margin-bottom: 26px;
       }
-      .brand {
-        display: flex;
-        align-items: center;
-        gap: 18px;
-        margin-bottom: 46px;
-      }
-      .tile {
-        width: 68px;
-        height: 68px;
-        border-radius: 19px;
-        background: linear-gradient(135deg, #60a5fa 14.6%, #2f4bff 85.4%);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        box-shadow: 0 10px 30px rgba(47, 75, 255, 0.45);
-      }
-      .name {
-        font-size: 40px;
-        letter-spacing: -0.01em;
-      }
-      .name b {
-        font-weight: 800;
-        color: #fff;
-      }
-      .name span {
-        font-weight: 400;
-        color: #9fb0d6;
-        margin-left: 10px;
+      .chip i {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #3ddc97;
       }
       h1 {
-        font-size: 74px;
-        line-height: 1.08;
-        font-weight: 700;
-        letter-spacing: -0.03em;
-        color: #fff;
-        max-width: 1000px;
+        font-weight: 600;
+        font-size: 72px;
+        line-height: 1.04;
+        letter-spacing: -0.045em;
+        max-width: 960px;
       }
-      h1 em {
-        font-style: normal;
-        color: #6fb1ff;
+      h1 span {
+        background: linear-gradient(90deg, #7aa8ff, #9d8bff);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
       }
-      .rule {
-        width: 120px;
-        height: 4px;
-        border-radius: 4px;
-        margin-top: 44px;
-        background: linear-gradient(90deg, #3a8cff, #2f4bff);
+      .url {
+        font:
+          400 20px Sora,
+          sans-serif;
+        color: #b9c3dc;
       }
     </style>
   </head>
   <body>
-    <div class="glow g1"></div>
-    <div class="glow g2"></div>
-    <div class="orb"></div>
-    <div class="orb2"></div>
+    <div class="glow"></div>
+    <div class="grid"></div>
     <div class="wrap">
-      <div class="brand">
-        <div class="tile">
-          <svg width="40" height="40" viewBox="0 0 16 16" fill="none">
-            <path d="M3.33 12V4.67L8 9.33l4.67-4.66V12" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-        </div>
-        <div class="name"><b>MAOUAJ</b><span>Technology</span></div>
+      <img class="lockup" src="../public/brand/maouaj-lockup-dark-bg.svg" alt="" />
+      <div>
+        <div class="chip"><i></i>Built for people on the move</div>
+        <h1>Technology for the way people <span>move, pay and trade.</span></h1>
       </div>
-      <h1>Technology for the way people <em>move, pay</em> and&nbsp;trade.</h1>
-      <div class="rule"></div>
+      <p class="url">maouaj.com</p>
     </div>
   </body>
 </html>

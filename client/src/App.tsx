@@ -1,5 +1,5 @@
 import { lazy, Suspense, type ComponentType, type LazyExoticComponent } from 'react';
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import { SiteLayout } from './components/layout/SiteLayout';
 import { PUBLIC_ROUTES, type PublicPage } from './lib/routes';
 import { STATIC_CONTENT } from './lib/static-content';
@@ -23,13 +23,15 @@ const AdminUnavailablePage = /* @__PURE__ */ lazy(() => import('./pages/AdminUna
 
 export function App() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-navy-950" />}>
+    <Suspense fallback={<div className="min-h-screen bg-ds-navy" />}>
       <Routes>
         <Route element={<SiteLayout />}>
           {PUBLIC_ROUTES.map(({ path, page }) => {
             const Page = PAGES[page];
             return <Route key={path} path={path} element={<Page />} />;
           })}
+          {/* The design names the Vision page "Our Focus": /our-focus is an alias of /our-vision. */}
+          <Route path="/our-focus" element={<Navigate to="/our-vision" replace />} />
           {STATIC_CONTENT && <Route path="/admin/*" element={<AdminUnavailablePage />} />}
           <Route path="*" element={<NotFoundPage />} />
         </Route>

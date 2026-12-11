@@ -1,16 +1,43 @@
 import { Link } from 'react-router-dom';
-import logoM from '@/assets/svg/logo-m.svg';
 import { mediaUrl } from '@/lib/api';
+import { cn } from '@/lib/cn';
 
-export function Logo({ siteName = 'MAOUAJ Technology', logoUrl }: { siteName?: string; logoUrl?: string | null }) {
-  const [first, ...rest] = siteName.split(' ');
+/**
+ * Header/footer brand (navigation.md, footer.md): the 32px "twin peaks" mark (public/brand, from the design pack's
+ * logo/ folder) + "Maouaj" in SemiBold 18 (header) / 22 (footer). A logo uploaded in the admin (site.logoUrl) replaces both.
+ */
+export function Logo({
+  siteName = 'MAOUAJ Technology',
+  logoUrl,
+  tone = 'dark',
+  size = 'md',
+  className,
+}: {
+  siteName?: string;
+  logoUrl?: string | null;
+  tone?: 'dark' | 'light';
+  size?: 'md' | 'lg';
+  className?: string;
+}) {
   return (
-    <Link to="/" className="flex items-center gap-2.5 max-xl:min-h-11" aria-label={`${siteName} home`}>
-      <span className="flex items-start rounded-chip bg-logo p-1.5">
-        <img src={logoUrl ? mediaUrl(logoUrl) : logoM} alt="" className="size-4 object-contain" />
-      </span>
-      <span className="text-[17px] font-bold text-text-onDark">{first}</span>
-      <span className="text-[17px] font-normal text-text-muted">{rest.join(' ')}</span>
+    <Link to="/" className={cn('inline-flex min-h-11 shrink-0 items-center gap-2.5', className)} aria-label={`${siteName} home`}>
+      {logoUrl ? (
+        <img src={mediaUrl(logoUrl)} alt="" height={40} className="h-10 w-auto" />
+      ) : (
+        <>
+          <img src="/brand/maouaj-icon.svg" alt="" width={32} height={32} className="size-8" />
+          <span
+            aria-hidden
+            className={cn(
+              'font-semibold tracking-[-0.02em]',
+              size === 'lg' ? 'text-[22px]' : 'text-lg',
+              tone === 'dark' ? 'text-white' : 'text-ds-navy',
+            )}
+          >
+            Maouaj
+          </span>
+        </>
+      )}
     </Link>
   );
 }

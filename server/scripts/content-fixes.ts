@@ -88,16 +88,30 @@
  *    text "Portrait of Saleh Ahmed, Founder and CEO". An image set in the admin is kept (listed).
  *  - removes "Names, roles and brief professional biographies will be added here." wherever it appears (a header
  *    description that is only that sentence is removed). Nothing else changes; old files are left in place.
+ * --step=redesign (December 2026 redesign; run after the steps above)
+ *  - every page section whose text changed for the redesign (seed-data/*.ts) is replaced by the new seed content,
+ *    but only when it is still exactly the previous seed content (SHA-256 below). A section edited in the admin is
+ *    kept and listed; the new pages show the design text for any field it lacks.
+ *  - SiteSettings.nav and footer.columns: the old labels (Our Vision / About Us / Our Team / Blog & Updates; COMPANY /
+ *    PRODUCTS / LEGAL) -> the design's (Our Focus / About / Team / Blog; Company / Products / Legal, "All products"),
+ *    again only when unchanged since the seed. Offices, tagline and copyright are not touched.
+ *  - Post seed-post-blog-company-news: category "Company News" -> "Company news" (only that exact value).
+ *  - Card and post photos that showed another company's brand, app or foreign-language UI -> the cleaned "-v2" files
+ *    (REDESIGN_IMAGES): a Service.image / Service.extra.image2x / Post.image changes only while it is still the old
+ *    seed file (its /uploads/seed path or the Blob URL of that file), so a photo chosen in the admin is kept. The new
+ *    file is uploaded to Blob (STORAGE_DRIVER=blob) or copied into UPLOAD_DIR/seed first, only with --apply. Old files
+ *    are left in place.
  */
 import 'dotenv/config';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Prisma } from '@prisma/client';
 import { prisma } from '../src/db.js';
 import { adoptSeedIds } from '../prisma/seed-ids.js';
-import { BUSINESS_SUMMARY, OFFICES, posts, teamMembers } from '../prisma/seed-data/collections.js';
+import { BUSINESS_SUMMARY, OFFICES, posts, settings as seedSettings, teamMembers } from '../prisma/seed-data/collections.js';
+import type { PageSeed } from '../prisma/seed-data/types.js';
 import homeSeed from '../prisma/seed-data/home.js';
 import privacySeed from '../prisma/seed-data/privacy.js';
 import termsSeed from '../prisma/seed-data/terms.js';
@@ -259,8 +273,9 @@ async function dateLabels() {
   return posts.length;
 }
 
-const CARD_IMAGE = 'project-hossain-moallema-warehouse.webp';
-const CARD_IMAGE_2X = 'project-hossain-moallema-warehouse-2x.webp';
+// The -v2 files have the container's brand lettering blurred (redesign); the originals are no longer in seed-media.
+const CARD_IMAGE = 'project-hossain-moallema-warehouse-v2.webp';
+const CARD_IMAGE_2X = 'project-hossain-moallema-warehouse-2x-v2.webp';
 /** Card images from before Round 3 (the only ones r3-card replaces). */
 const OLD_CARD_IMAGE = /\/seed\/project-(?:hussain|hossain-moallema)\.(?:webp|png)$/;
 /** Card descriptions from before Round 3 (the only ones r3-card replaces). */
@@ -938,6 +953,149 @@ async function r10Leadership() {
   return rows;
 }
 
+/* ---------- Redesign (December 2026): design text for sections, navigation and footer ---------- */
+
+/** SHA-256 (key-sorted JSON) of each section's content as seeded before the redesign; only these exact values change. */
+const REDESIGN_OLD_SECTION_SHA: Record<string, string> = {
+  'home/hero': '22031b07c5ab3c480103aca3db16a3edcad76bb80c27f932c67e2e4ceb17a66b',
+  'home/products': 'e568f5abc30fc3b03011e5e1eef4aebd3cd6c4f7677f32cf9b0198f0f3f5e8be',
+  'home/busfare': '5875cd1b91d06cfd541722e666008e53dda6ac8fdaf64750e2db82f569e40408',
+  'home/payment': 'f70beddb4e40dfb039eead29fd6d670438afd3d9698b963f4b73c4ebe5f2a15a',
+  'home/focus': '094a04ee15f2da21604c4f2161b081073037b58c4f42d40e50adc6269e147d3d',
+  'home/projects': 'ded0069a45cb70210ce669c8fbfbd77d9052950e8e9b15b85c4ff759046ed1c7',
+  'home/faq': 'e5e3d9f81e302f60b12376b26f4b326567ab1674f82111529bca528b3ff78beb',
+  'home/blog': '0f302d0663b9cb81b6bb4643eacb4594929a895ae08ff9e13538713f8221c0da',
+  'home/cta': '78f3477366e550ce60f09d426df53e55bced9cc1670022eee363cc02acf09abc',
+  'home/contact': 'ac1c8b80f93befad5695c85e4263f230f4060c165f6f6e757095f300c4b562b1',
+  'products/hero': 'dd2e527c0d85845b394acb255f457a77e79fdaa8dd25c002159a4cf871e06f4a',
+  'products/busFare': '854dafcbcd44cfed08453d75c17b9d3d6cdb57ff7d7a30eae3b6ee63bfe1dead',
+  'products/payment': '6b8955adfb7daf80898f56144eef3f77164c6593a3d5a6170325723ace20328a',
+  'projects/hero': 'f3ed0f804591793f16c86b84690a03da37f9d0aaa1e24a56aa3274923a0444c5',
+  'vision/hero': '14f168a26067fc8b647de7d077f803cfc3f78fdfdbc7c1f1d65242fbd68ba159',
+  'vision/vision-mission': '22791133fbd41ef8e4f214311bfd861c199da0cba14f2780bd45aa015ffd424f',
+  'vision/pillars': 'd11d45db43ea85ad9064d15dd007ac330be21e43159a7c5c5cb8c88e66f9a978',
+  'vision/roadmap': 'b5ca5e1b931c32175b133ef14893a65649ca7935004eb3750f87d95cfd0a73c0',
+  'about/hero': 'cb65f09bb5f6298ce74f19c841701701d381e323fb850df2946026a85455679a',
+  'about/who-we-are': '7465c98ff73111d4ec25db8608c1a26c8caa22df9c249d7c247ec43b01deac4b',
+  'about/areas': '14a039c234f494e46d5bfb7aacc61a3f079eb60dc71a0ac88e6f0bec36166ac2',
+  'team/hero': '8aa67a5afbe502ecf7299753af192e936dcbf17383e10b0607180a6257d152ae',
+  'team/leadership': '32cd30d027d1b8a1f5b8c122a53220acebbd83308ce127fbee260d58cb0e28ff',
+  'team/team-carousel': 'e826479d2c7f5af7716f38327aaf71b2ea86810f0b414ef17516560e8a64ca67',
+  'blog/hero': '6a5e9363e0efecc14b69a352fa18f896ca38b5fe4b020f09533ef4fb8cf20a2f',
+  'blog/articles': '1561a5005fd7f93ca8e7377d95a81365087465cd9a8ff6ea022cfc1478537cfe',
+  'contact/hero': '0944e9a3d172e4765b331c8c9e76053e70e65d92d1042446ca5871f7e3659b7a',
+  'contact/topics': '968ddf0dedabe35fad146bd872571392b61f9934b4d18d2a13e576f7b2a5d0b0',
+  'contact/details': '0c51db5a19d9a94ea958f6ea1b37e752f23c27a835438f2fa6c40500a2eed835',
+  'contact/form': 'fb814f583d0050b5d3f72e548f4630a1d9ef2304a3d39459e9f2c8cec8ca4202',
+  'privacy/hero': '37f13fe2217c620897b01923ccc843007d38a0b8323a98c3167648382d694831',
+  'terms/hero': 'ef422a80798ef706d2752bb6feae2f9418ad928505949b8be89dcd7a87bf1b2e',
+};
+const REDESIGN_OLD_NAV_SHA = 'd522acd85f5e00479929bb6b6df9b2ca637ed6d08618afc7b459cf49b164be38';
+const REDESIGN_OLD_FOOTER_COLUMNS_SHA = 'c863df9e68c79b89b5b887ff4175ece24eb4d38963a467e7c48a66e09b6ea2b2';
+
+/** Old seed photo (base name) -> its replacement in server/seed-media, for the brand clean-up of the redesign. */
+const REDESIGN_IMAGES: Record<string, string> = {
+  'project-cashless-bus': 'project-cashless-bus-v2.webp', // was a third-party ticketing app and ticket machine
+  'project-payment': 'project-payment-v2.webp', // was another company's transfer app
+  'project-ecommerce': 'project-ecommerce-v2.webp', // was a third-party shopping app
+  'project-ride-hailing': 'project-ride-hailing-v2.webp', // was a stock photo with a watermark
+  'project-hossain-moallema-warehouse': 'project-hossain-moallema-warehouse-v2.webp', // container brand blurred
+  'project-hossain-moallema-warehouse-2x': 'project-hossain-moallema-warehouse-2x-v2.webp',
+  'home-blog-1': 'home-blog-1-v2.webp', // coach operator lettering blurred
+  'home-blog-2': 'home-blog-2-v2.webp', // card reader brand and wallet screen blurred
+  'blog-featured-bus': 'blog-featured-bus-v2.webp', // bus operator emblem blurred
+  'blog-payment': 'blog-payment-v2.webp', // wallet screen with a card brand blurred
+  'blog-laptop': 'blog-laptop-v2.webp', // shop name and address bar blurred
+};
+const OLD_SEED_IMAGE = /^(?:https:\/\/[^\s"'()]+\/|\/uploads\/)seed\/([a-z0-9-]+)\.(?:webp|png|jpe?g)$/;
+
+/** The replacement URL when `url` is still one of the old seed photos, else undefined. */
+async function redesignImage(url: unknown, urls: Map<string, string>): Promise<string | undefined> {
+  const base = typeof url === 'string' ? OLD_SEED_IMAGE.exec(url)?.[1] : undefined;
+  const file = base ? REDESIGN_IMAGES[base] : undefined;
+  if (!file) return undefined;
+  if (!urls.has(file)) urls.set(file, await newImageUrl(file));
+  return urls.get(file);
+}
+
+async function redesignImages() {
+  let rows = 0;
+  const urls = new Map<string, string>();
+  for (const svc of await prisma.service.findMany()) {
+    const data: Prisma.ServiceUpdateInput = {};
+    const image = await redesignImage(svc.image, urls);
+    if (image) data.image = image;
+    const extra = isObject(svc.extra) ? svc.extra : null;
+    const image2x = await redesignImage(extra?.image2x, urls);
+    if (extra && image2x) data.extra = { ...extra, image2x } as Prisma.InputJsonValue;
+    if (!Object.keys(data).length) continue;
+    rows++;
+    console.log(`  Service ${svc.slug}: ${[image && 'image', image2x && 'extra.image2x'].filter(Boolean).join(' + ')} -> cleaned photo`);
+    if (apply) await prisma.service.update({ where: { id: svc.id }, data });
+  }
+  for (const post of await prisma.post.findMany()) {
+    const image = await redesignImage(post.image, urls);
+    if (!image) continue;
+    rows++;
+    console.log(`  Post ${post.slug}: image -> cleaned photo`);
+    if (apply) await prisma.post.update({ where: { id: post.id }, data: { image } });
+  }
+  return rows;
+}
+
+async function redesign() {
+  let rows = await redesignImages();
+  const seeds = new Map<string, PageSeed>();
+  const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '../prisma/seed-data');
+  for (const page of new Set(Object.keys(REDESIGN_OLD_SECTION_SHA).map((k) => k.split('/')[0]))) {
+    const js = path.join(dir, `${page}.js`);
+    const mod = (await import(pathToFileURL(fs.existsSync(js) ? js : js.replace(/\.js$/, '.ts')).href)) as { default: PageSeed };
+    seeds.set(page, mod.default);
+  }
+  for (const [id, oldSha] of Object.entries(REDESIGN_OLD_SECTION_SHA)) {
+    const [page, key] = id.split('/');
+    const want = seeds.get(page)?.sections.find((x) => x.key === key)?.content;
+    const sec = await prisma.pageSection.findFirst({ where: { page, key } });
+    if (!sec || want === undefined) continue; // the seed adds missing sections
+    if (sameJson(sec.content, want)) continue;
+    if (sha(sec.content) !== oldSha) {
+      console.log(`  note: PageSection ${id} was edited in the admin; kept (the page shows design text for missing fields)`);
+      continue;
+    }
+    rows++;
+    console.log(`  PageSection ${id}: previous seed content -> redesign content`);
+    if (apply) await prisma.pageSection.update({ where: { id: sec.id }, data: { content: want as Prisma.InputJsonValue } });
+  }
+  const site = await prisma.siteSettings.findUnique({ where: { id: 1 } });
+  if (site) {
+    const data: Prisma.SiteSettingsUpdateInput = {};
+    if (!sameJson(site.nav, seedSettings.nav)) {
+      if (sha(site.nav) === REDESIGN_OLD_NAV_SHA) data.nav = seedSettings.nav as Prisma.InputJsonValue;
+      else console.log('  note: SiteSettings.nav was edited in the admin; kept');
+    }
+    const footer = isObject(site.footer) ? site.footer : null;
+    const wantColumns = (seedSettings.footer as { columns: unknown }).columns;
+    if (footer && !sameJson(footer.columns, wantColumns)) {
+      if (sha(footer.columns) === REDESIGN_OLD_FOOTER_COLUMNS_SHA)
+        data.footer = { ...footer, columns: wantColumns } as Prisma.InputJsonValue;
+      else console.log('  note: SiteSettings.footer.columns were edited in the admin; kept');
+    }
+    for (const k of Object.keys(data))
+      console.log(`  SiteSettings.${k === 'footer' ? 'footer.columns' : k}: previous seed labels -> design labels`);
+    if (Object.keys(data).length) {
+      rows++;
+      if (apply) await prisma.siteSettings.update({ where: { id: 1 }, data });
+    }
+  }
+  const post = await prisma.post.findUnique({ where: { id: 'seed-post-blog-company-news' } });
+  if (post?.category === 'Company News') {
+    rows++;
+    console.log('  Post seed-post-blog-company-news.category: "Company News" -> "Company news"');
+    if (apply) await prisma.post.update({ where: { id: post.id }, data: { category: 'Company news' } });
+  }
+  return rows;
+}
+
 const report = (n: number, what: string) => console.log(n ? `${n} ${what} ${apply ? 'updated' : 'would change'}.` : 'Nothing to change.');
 
 const steps: Record<string, () => Promise<void>> = {
@@ -993,6 +1151,10 @@ const steps: Record<string, () => Promise<void>> = {
   'r10-leadership': async () => {
     console.log('Round 10: "Our leadership" (whole founder photo, name and title) and the team placeholder sentence:');
     report(await r10Leadership(), 'row(s)');
+  },
+  redesign: async () => {
+    console.log('Redesign (December 2026): design text for page sections, header navigation and footer columns:');
+    report(await redesign(), 'row(s)');
   },
   'seed-ids': async () => {
     console.log('Seed services/posts -> fixed ids:');

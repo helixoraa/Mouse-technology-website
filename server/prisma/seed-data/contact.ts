@@ -1,6 +1,6 @@
 import type { PageSeed } from './types.js';
 
-/** Contact Us frame (Figma 19:741). */
+/** Contact outline (Figma 1:9311): hero, contact form section, "What to contact us about". */
 const contact: PageSeed = {
   page: 'contact',
   seo: {
@@ -12,15 +12,17 @@ const contact: PageSeed = {
       key: 'hero',
       order: 1,
       content: {
-        eyebrow: 'CONTACT US',
+        eyebrow: 'Contact us',
         title: [{ text: 'Let’s talk about our products and ' }, { text: 'what comes next.', accent: true }],
         lead: 'Contact MAOUAJ Technology to discuss a product, a business inquiry or a potential partnership.',
+        primaryCta: { label: 'Send an inquiry', href: '#contact' },
       },
     },
     {
       key: 'topics',
       order: 2,
       content: {
+        title: 'What to contact us about',
         items: [
           {
             number: '01',
@@ -40,11 +42,10 @@ const contact: PageSeed = {
       key: 'details',
       order: 3,
       content: {
-        eyebrow: 'BUSINESS DETAILS',
-        title: 'Reach MAOUAJ Technology directly.',
-        emailLabel: 'EMAIL',
-        phoneLabel: 'TELEPHONE',
-        addressLabel: 'OTHER DETAILS',
+        // Heading, lead and email label of the "Contact form" section (offices come from Site settings).
+        title: [{ text: 'Talk to the ' }, { text: 'MAOUAJ team', accent: true }],
+        lead: 'Contact MAOUAJ Technology to discuss a product, a business inquiry or a potential partnership.',
+        emailLabel: 'Email',
       },
     },
     {
@@ -53,18 +54,20 @@ const contact: PageSeed = {
       content: {
         title: 'Send us an inquiry',
         fields: {
-          name: { label: 'Name', placeholder: 'Your name' },
-          email: { label: 'Email', placeholder: 'you@example.com' },
-          phone: { label: 'Phone (optional)', placeholder: 'Your phone number' },
+          // Labels from the design's "Section / Contact form" (the same as the homepage form).
+          firstName: { label: 'First name', placeholder: 'Enter your first name' },
+          lastName: { label: 'Last name', placeholder: 'Enter your last name' },
+          email: { label: 'Email Address', placeholder: 'Enter your email address' },
+          phone: { label: 'Phone Number', placeholder: 'Enter your phone number' },
           organisation: { label: 'Organization (optional)', placeholder: 'Company or organization' },
           interest: {
             label: 'Area of interest',
             placeholder: 'Select an area',
             options: ['Product questions', 'Business inquiries', 'Partnerships'],
           },
-          message: { label: 'Message', placeholder: 'Tell us how we can help' },
+          message: { label: 'Message', placeholder: 'Write your message here' },
         },
-        submit: 'Send inquiry',
+        submit: 'Send Message',
         successTitle: 'Thank you',
         successText: 'Your inquiry has been sent. We will be in touch soon.',
       },

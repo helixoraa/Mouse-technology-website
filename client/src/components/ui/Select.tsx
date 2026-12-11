@@ -16,6 +16,9 @@ interface SelectProps {
   chevron?: React.ReactNode;
   'aria-invalid'?: boolean;
   'aria-describedby'?: string;
+  /** Controlled value (optional): e.g. the Contact page's topic cards preselect the area of interest. */
+  value?: string;
+  onValueChange?: (value: string) => void;
 }
 
 /** Fully custom, keyboard-accessible listbox select (no native <select>). Submits its value via a hidden input. */
@@ -31,9 +34,16 @@ export function Select({
   chevron,
   'aria-invalid': ariaInvalid,
   'aria-describedby': ariaDescribedBy,
+  value: controlled,
+  onValueChange,
 }: SelectProps) {
   const [open, setOpen] = useState(false);
-  const [value, setValue] = useState('');
+  const [own, setOwn] = useState('');
+  const value = controlled ?? own;
+  const setValue = (v: string) => {
+    setOwn(v);
+    onValueChange?.(v);
+  };
   const [active, setActive] = useState(0);
   const root = useRef<HTMLDivElement>(null);
   const listId = useId();

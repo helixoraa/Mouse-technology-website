@@ -1,106 +1,80 @@
-import type { CSSProperties } from 'react';
 import type { Segment, TeamMember } from '@/lib/types';
 import { mediaUrl, retinaSrcSet } from '@/lib/api';
-import { SectionHeader } from '@/components/ui/SectionHeader';
-import { InnerBand } from '../InnerBand';
+import { Eyebrow, plain } from '@/components/ds/Text';
 
 export interface TeamGridContent {
-  header: { title: Segment[]; subtitle: string; description: string };
+  header: { title: Segment[] | string; subtitle: string; description?: string };
+  /** Skill tags shown on a member's card, by member name (team.md "Engineering", "AI", "Security"). */
+  tags?: Record<string, string[]>;
   /** Left over from the former carousel; still present in stored content, no longer rendered. */
   prevLabel?: string;
   nextLabel?: string;
 }
 
-/**
- * Column count for `count` cards that leaves no partial last row when one of `options` divides the count,
- * otherwise the fullest last row; ties go to the wider row. Never more columns than cards.
- */
-export function balancedColumns(count: number, options: number[]): number {
-  const fits = options.filter((c) => c <= count);
-  if (count <= 0 || fits.length === 0) return Math.max(1, Math.min(count, ...options));
-  const empty = (c: number) => (c - (count % c)) % c;
-  return fits.reduce((best, c) => (empty(c) < empty(best) || (empty(c) === empty(best) && c > best) ? c : best));
-}
+const TAGS: Record<string, string[]> = {
+  'Uzair Bin Abdul Hameed': ['Engineering', 'AI', 'Security'],
+  Ahmed: ['Product', 'Operations', 'Business'],
+};
 
 /** Seed/design placeholder cards ("Full name", "Role / title") are not real people and are never shown. */
 export const isPlaceholderMember = (m: Pick<TeamMember, 'name' | 'role'>) =>
   !m.name?.trim() || /^full\s+name$/i.test(m.name.trim()) || /^role\s*\/\s*title$/i.test(m.role?.trim() ?? '');
 
-function MemberCard({ m }: { m: TeamMember }) {
-  const vector = m.photo?.endsWith('.svg');
+function MemberCard({ m, tags }: { m: TeamMember; tags: string[] }) {
   const src = mediaUrl(m.photo);
   return (
-    <li className="flex flex-col items-center gap-5">
-      {vector ? (
-        // Design placeholder art (never shown: placeholder members are filtered out) keeps the design's 288:336 frame.
-        <div className="relative aspect-[288/336] w-full overflow-hidden">
+    <li className="flex flex-col gap-6 rounded-ds-xl bg-white p-6 shadow-ds-md sm:flex-row">
+      <div className="relative aspect-[190/247] w-full max-w-[240px] shrink-0 overflow-hidden rounded-[18px] bg-ds-tintCool sm:w-[190px]">
+        {m.photo && (
           <img
             src={src}
-            alt=""
-            width={288}
-            height={336}
+            srcSet={retinaSrcSet(src)}
+            alt={`Portrait of ${m.name}${m.role?.trim() ? `, ${m.role.trim()}` : ''}`}
+            width={190}
+            height={247}
+            loading="lazy"
             decoding="async"
             className="absolute inset-0 size-full object-cover"
-            loading="lazy"
-            draggable={false}
           />
-        </div>
-      ) : (
-        // Portraits: the design's 288:296 photo format with rounded corners, the face centred in the image itself.
-        <div className="relative aspect-[288/296] w-full overflow-hidden rounded-[28px] bg-surface-tint shadow-card">
-          {m.photo && (
-            <img
-              src={src}
-              srcSet={retinaSrcSet(src)}
-              alt={`Portrait of ${m.name}${m.role?.trim() ? `, ${m.role.trim()}` : ''}`}
-              width={288}
-              height={296}
-              decoding="async"
-              className="absolute inset-0 size-full object-cover"
-              loading="lazy"
-              draggable={false}
-            />
-          )}
-        </div>
-      )}
-      <div className="flex w-full flex-col items-center gap-1.5 text-center">
-        <h3 className="w-full text-[22px] font-bold text-ink">{m.name}</h3>
-        <p className="w-full text-sm font-semibold text-brand">{m.role}</p>
-        <p className="w-full text-[13.5px] leading-5 text-ink-500">{m.bio}</p>
+        )}
+      </div>
+      <div className="flex min-w-0 flex-col gap-2">
+        <p className="t-eyebrow text-ds-blueText">{m.role}</p>
+        <h3 className="text-[22px] font-semibold leading-[1.5] tracking-[-0.02em] text-ds-navy">{m.name}</h3>
+        <p className="text-[15px] leading-[1.6] text-ds-body">{m.bio}</p>
+        {tags.length > 0 && (
+          <ul className="mt-auto flex flex-wrap gap-2 pt-5" aria-label={`${m.name}'s areas`}>
+            {tags.map((t) => (
+              <li key={t} className="rounded-full border border-ds-line bg-ds-canvas px-3 py-1 text-xs font-semibold text-ds-steel">
+                {t}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </li>
   );
 }
 
-/**
- * Every team member visible at once. Cards are at most a fifth of the content width (slightly smaller than the
- * design's 288px card) and the grid is centred. Columns: 1 (<640), 2 (640-767), 2-3 (768-1023), and from 1024 a
- * single row for up to five members, otherwise a balanced 3-5 column grid. Placeholder cards are left out; with no
- * real members only the section intro is shown.
- */
+/** team.md "Meet our team": eyebrow + 35px heading, then the members as two-column cards (photo, role, name, bio, tags). */
 export function TeamGrid({ content, members: all }: { content: TeamGridContent; members: TeamMember[] }) {
   const members = all.filter((m) => !isPlaceholderMember(m));
-  const n = members.length;
-  const vars = {
-    '--team-cols-sm': balancedColumns(n, [2, 1]),
-    '--team-cols-md': balancedColumns(n, [3, 2]),
-    '--team-cols-lg': n <= 5 ? Math.max(n, 1) : balancedColumns(n, [5, 4, 3]),
-  } as CSSProperties;
-
+  const tags = { ...TAGS, ...content.tags };
   return (
-    <InnerBand tone="white" className="gap-10 xl:gap-16">
-      <SectionHeader {...content.header} />
-      {n > 0 && (
-        <ul
-          aria-label="Team members"
-          style={vars}
-          className="grid grid-cols-[minmax(0,var(--team-card))] justify-center gap-x-6 gap-y-12 [--team-card:calc((theme(maxWidth.page)-4*theme(spacing.6))/5)] sm:grid-cols-[repeat(var(--team-cols-sm),minmax(0,var(--team-card)))] md:grid-cols-[repeat(var(--team-cols-md),minmax(0,var(--team-card)))] lg:grid-cols-[repeat(var(--team-cols-lg),minmax(0,var(--team-card)))]"
-        >
+    <div className="flex flex-col gap-10">
+      <div className="flex flex-col gap-3">
+        <Eyebrow>{plain(content.header.title)}</Eyebrow>
+        <h2 className="text-[clamp(28px,2.6vw,35px)] font-semibold leading-[1.5] tracking-[-0.03em] text-ds-navy">
+          {content.header.subtitle}
+        </h2>
+      </div>
+      {members.length > 0 && (
+        <ul aria-label="Team members" className="grid gap-6 md:grid-cols-2">
           {members.map((m) => (
-            <MemberCard key={m.id} m={m} />
+            <MemberCard key={m.id} m={m} tags={tags[m.name] ?? []} />
           ))}
         </ul>
       )}
-    </InnerBand>
+    </div>
   );
 }

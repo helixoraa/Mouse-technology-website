@@ -1,6 +1,6 @@
 import type { PageSeed } from './types.js';
 
-/** About Us frame (Figma 19:1038). */
+/** About (design about.md). */
 const about: PageSeed = {
   page: 'about',
   seo: {
@@ -12,7 +12,7 @@ const about: PageSeed = {
       key: 'hero',
       order: 1,
       content: {
-        eyebrow: 'About Us',
+        eyebrow: 'About us',
         title: [{ text: 'Technology for the activities people ' }, { text: 'rely on every day.', accent: true }],
         lead: 'MAOUAJ Technology is building a portfolio of products across transportation, payments and commerce.',
       },
@@ -21,7 +21,7 @@ const about: PageSeed = {
       key: 'who-we-are',
       order: 2,
       content: {
-        heading: [{ text: 'Practical products for the things people do ' }, { text: 'every day', accent: true }, { text: '.' }],
+        heading: [{ text: 'Practical products for the things people do every day' }],
         lead: 'Our work focuses on activities that people and businesses rely on every day: traveling, paying for services, transferring money and buying or selling goods.',
         body: 'Our two main development projects are a cashless bus fare platform and a payment and money-transfer platform. We are also planning initiatives in ride-hailing and e-commerce. Our wider business interests include textiles and Hossain and Moallema, a wholesale spice and agricultural export business.',
       },
@@ -31,9 +31,10 @@ const about: PageSeed = {
       order: 3,
       content: {
         header: {
-          title: [{ text: 'Areas we ' }, { text: 'work in', accent: true }],
+          title: [{ text: 'Areas we work in' }],
           subtitle: 'Products, projects and business interests',
-          description: 'Two products in development, two planned initiatives and two existing businesses.',
+          description:
+            'Two products in development, two planned initiatives and two existing businesses, across travel, payments, money transfer and trade.',
         },
         items: [
           {

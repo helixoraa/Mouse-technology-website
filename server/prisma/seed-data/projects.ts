@@ -1,7 +1,7 @@
 import type { PageSeed } from './types.js';
 import { talkCta } from './shared-inner.js';
 
-/** Our Projects frame (Figma 19:380). Project cards come from the Service collection (categories product / planned / business). */
+/** Projects outline (Figma 1:6120 / 1:6386 / 1:6652): hero, category toggle, cards. Project cards come from the Service collection (categories product / planned / business). */
 const projects: PageSeed = {
   page: 'projects',
   seo: {
@@ -14,8 +14,10 @@ const projects: PageSeed = {
       key: 'hero',
       order: 1,
       content: {
-        eyebrow: 'Our Projects',
-        title: [{ text: 'Technology projects and ' }, { text: 'business interests.', accent: true }],
+        eyebrow: 'Our projects',
+        title: [{ text: 'Technology ' }, { text: 'projects', accent: true }, { text: ' and business interests.' }],
+        primaryCta: { label: 'See our projects', href: '#projects' },
+        secondaryCta: { label: 'Explore products', href: '/our-products' },
         lead: 'Our current development priorities are cashless bus fares and digital payments. Our future plans extend into ride-hailing and broader digital commerce.',
       },
     },

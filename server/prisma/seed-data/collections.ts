@@ -23,7 +23,7 @@ export const services = [
     category: 'product',
     status: 'In development',
     summary: 'Transit-card fare payments, passenger balances, top-ups and operating records for bus services.',
-    image: seedImg('project-cashless-bus.webp'),
+    image: seedImg('project-cashless-bus-v2.webp'),
     gradient: 'linear-gradient(144.97deg, #1d4ed8 13.139%, #6d28d9 56.934%, #0e7490 86.131%)',
     ctaLabel: 'Learn more',
     ctaHref: '/our-products',
@@ -36,7 +36,7 @@ export const services = [
     category: 'product',
     status: 'In development',
     summary: 'A digital product intended to simplify sending money, reviewing transaction details and following transfer progress.',
-    image: seedImg('project-payment.webp'),
+    image: seedImg('project-payment-v2.webp'),
     gradient: 'linear-gradient(144.97deg, #6d28d9 13.139%, #2f4bff 86.131%)',
     ctaLabel: 'Learn more',
     ctaHref: '/our-products',
@@ -50,7 +50,7 @@ export const services = [
     status: 'Planned',
     summary:
       'A future service connecting riders and drivers. The project will be developed around its own distinctive service proposition.',
-    image: seedImg('project-ride-hailing.webp'),
+    image: seedImg('project-ride-hailing-v2.webp'),
     gradient: 'linear-gradient(146.48deg, #0e7490 13.139%, #1d4ed8 86.131%)',
     ctaLabel: 'Learn more',
     ctaHref: '/our-projects',
@@ -64,7 +64,7 @@ export const services = [
     status: 'Planned',
     summary:
       'A future digital commerce service connecting customers with products and sellers. This is separate from our existing businesses.',
-    image: seedImg('project-ecommerce.webp'),
+    image: seedImg('project-ecommerce-v2.webp'),
     gradient: 'linear-gradient(146.48deg, #6d28d9 13.139%, #2f4bff 86.131%)',
     ctaLabel: 'Learn more',
     ctaHref: '/our-projects',
@@ -90,9 +90,9 @@ export const services = [
     category: 'business',
     status: 'Existing business',
     summary: BUSINESS_SUMMARY,
-    image: seedImg('project-hossain-moallema-warehouse.webp'),
+    image: seedImg('project-hossain-moallema-warehouse-v2.webp'),
     // 2x source for the card (srcset); the card only uses it while it matches `image`.
-    extra: { image2x: seedImg('project-hossain-moallema-warehouse-2x.webp') },
+    extra: { image2x: seedImg('project-hossain-moallema-warehouse-2x-v2.webp') },
     gradient: 'linear-gradient(159.16deg, #60a5fa 14.789%, #2f4bff 85.211%)',
     ctaLabel: 'Learn more',
     ctaHref: 'https://hossainandmoallema.com/',
@@ -188,7 +188,7 @@ export const homePosts = [
     title: 'How the cashless bus fare platform will work',
     category: 'Product explainer',
     excerpt: postText,
-    image: seedImg('home-blog-1.webp'),
+    image: seedImg('home-blog-1-v2.webp'),
     author: 'MAOUAJ Technology Team',
     publishedAt: new Date('2026-06-30T09:00:00Z'),
   },
@@ -199,7 +199,7 @@ export const homePosts = [
     category: 'Product introduction',
     excerpt:
       'A first look at the payment platform in development: choose a recipient, enter the amount, review the details and charges, then confirm.',
-    image: seedImg('home-blog-2.webp'),
+    image: seedImg('home-blog-2-v2.webp'),
     author: 'MAOUAJ Technology Team',
     publishedAt: new Date('2026-06-29T09:00:00Z'),
   },
@@ -244,38 +244,40 @@ export const settings = {
   phone: '+502-51850811',
   address: '3ra Calle E 14-70, Sector B7, San Cristobal II, Zona 8 De Mixco, Guatemala',
   socials: {} as Record<string, string>,
+  // Header labels from the redesign (navigation.md). The /contact-us entry is shown as the header's "Contact Us" button.
   nav: [
     { label: 'Products', href: '/our-products' },
     { label: 'Projects', href: '/our-projects' },
-    { label: 'Our Vision', href: '/our-vision' },
-    { label: 'About Us', href: '/about-us' },
-    { label: 'Our Team', href: '/our-team' },
-    { label: 'Blog & Updates', href: '/blog' },
+    { label: 'Our Focus', href: '/our-vision' },
+    { label: 'About', href: '/about-us' },
+    { label: 'Team', href: '/our-team' },
+    { label: 'Blog', href: '/blog' },
     { label: 'Contact Us', href: '/contact-us' },
   ],
   footer: {
     tagline: 'Technology for the way people move, pay and trade.',
+    // footer.md: Company / Products / (Contact: built from the email and office phones) / Legal.
     columns: [
       {
-        title: 'COMPANY',
+        title: 'Company',
         links: [
           { label: 'Our Vision', href: '/our-vision' },
           { label: 'About Us', href: '/about-us' },
           { label: 'Our Team', href: '/our-team' },
           { label: 'Our Projects', href: '/our-projects' },
           { label: 'Blog & Updates', href: '/blog' },
-          { label: 'Contact Us', href: '/contact-us' },
         ],
       },
       {
-        title: 'PRODUCTS',
+        title: 'Products',
         links: [
+          { label: 'All products', href: '/our-products' },
           { label: 'Cashless Bus Fare Platform', href: '/our-products' },
-          { label: 'Payment / Money Transfer', href: '/our-products' },
+          { label: 'Payment / Money Transfer', href: '/our-products?product=money-transfer' },
         ],
       },
       {
-        title: 'LEGAL',
+        title: 'Legal',
         links: [
           { label: 'Privacy Policy', href: '/privacy-policy' },
           { label: 'Terms of Use', href: '/terms-of-use' },

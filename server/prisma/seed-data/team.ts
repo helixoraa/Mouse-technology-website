@@ -1,9 +1,6 @@
 import type { PageSeed } from './types.js';
 
-/**
- * Our Team frame (Figma 19:860). Team members themselves live in the TeamMember collection (collections.ts).
- * The hero lead keeps the stray leading "s" exactly as it appears in the Figma text layer.
- */
+/** Team (design team.md). Team members themselves live in the TeamMember collection (collections.ts). */
 const team: PageSeed = {
   page: 'team',
   seo: {
@@ -15,9 +12,9 @@ const team: PageSeed = {
       key: 'hero',
       order: 1,
       content: {
-        eyebrow: 'Our Team',
-        title: [{ text: 'Meet the ' }, { text: 'people', accent: true }, { text: ' behind MAOUAJ Technology.' }],
-        lead: 'The leadership and team shaping our products and business portfolio, introduced through their names, roles and short biographies.',
+        eyebrow: 'The people behind MAOUAJ Technology',
+        title: [{ text: 'Meet the Team', accent: true }],
+        lead: 'The leadership and team shaping our products and business portfolio.',
       },
     },
     {
@@ -25,15 +22,16 @@ const team: PageSeed = {
       order: 2,
       content: {
         header: {
-          title: [{ text: 'Our ' }, { text: 'leadership', accent: true }],
+          title: [{ text: 'Our leadership' }],
           subtitle: 'The people leading MAOUAJ Technology',
+          description: 'The leadership and team shaping our products and business portfolio.',
         },
-        // The founder's whole photo (no crop), shown in its own shape with the name and title below it.
         image: '/uploads/seed/founder-full.webp',
         image2x: '/uploads/seed/founder-full@2x.webp',
         imageWidth: 552,
         imageHeight: 690,
         imageAlt: 'Portrait of Saleh Ahmed, Founder and CEO',
+        badge: 'Founder',
         name: 'Saleh Ahmed',
         title: 'Founder and CEO',
         paragraphs: [
@@ -47,11 +45,13 @@ const team: PageSeed = {
       order: 3,
       content: {
         header: {
-          title: [{ text: 'Meet our ' }, { text: 'team', accent: true }],
+          title: [{ text: 'Meet our team' }],
           subtitle: 'The people behind our products',
         },
-        prevLabel: 'Prev',
-        nextLabel: 'Next',
+        tags: {
+          'Uzair Bin Abdul Hameed': ['Engineering', 'AI', 'Security'],
+          Ahmed: ['Product', 'Operations', 'Business'],
+        },
       },
     },
   ],
