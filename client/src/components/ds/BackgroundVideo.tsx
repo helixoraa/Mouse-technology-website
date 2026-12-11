@@ -15,13 +15,12 @@ const WIDTHS: Record<ClipName, number[]> = { 'bus-street': [720, 1280], 'pay-car
 /**
  * File stem in public/media for each clip (the clip names are stored in page content, so they stay stable).
  * - bus-street: the whole frame is blurred (sigma 7) so no bus board, sign, plate or badge is readable.
- * - pay-card-on-bus -> bus-fare-tap: the reader's screen is blurred for the whole clip (tracked) and the passenger's
- *   transit card while it is in view, so no third-party text or logo is readable. New stem so cached copies of the
- *   old file are never shown.
+ * - pay-card-on-bus -> bus-fare-tap-v2: the original clip, unblurred (owner's decision, December 2026). The -v2 stem
+ *   keeps browsers from showing a cached copy of the earlier blurred bus-fare-tap files.
  */
 const FILE: Record<ClipName, string> = {
   'bus-street': 'bus-street',
-  'pay-card-on-bus': 'bus-fare-tap',
+  'pay-card-on-bus': 'bus-fare-tap-v2',
   'pay-phone-cashless': 'pay-phone-cashless',
 };
 

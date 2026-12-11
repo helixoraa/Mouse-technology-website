@@ -146,7 +146,7 @@ for a in /api/site /api/pages/home /api/services /api/posts; do curl -sS -o /dev
 curl -sS -o /dev/null -w '%{http_code} %{content_type} logo\n' https://maouaj.com/brand/maouaj-icon.svg
 for f in sora-latin-400-normal sora-latin-600-normal; do curl -sS -o /dev/null -w "%{http_code} %{content_type} $f\n" "https://maouaj.com/fonts/$f.woff2"; done
 curl -sS https://maouaj.com/ | grep -c 'fonts/sora-latin-600-normal.woff2'
-for m in bus-street-1280.mp4 bus-street-720.webp bus-fare-tap-720.mp4; do curl -sS -o /dev/null -w "%{http_code} %{content_type} $m\n" "https://maouaj.com/media/$m"; done
+for m in bus-street-1280.mp4 bus-street-720.webp bus-fare-tap-v2-720.mp4; do curl -sS -o /dev/null -w "%{http_code} %{content_type} $m\n" "https://maouaj.com/media/$m"; done
 curl -sS -o /dev/null -w '%{http_code} old clip (must be 404)\n' https://maouaj.com/media/pay-card-on-bus-720.mp4
 curl -sS -o /dev/null -w '%{http_code} cleaned photo\n' https://maouaj.com/uploads/seed/project-cashless-bus-v2.webp
 curl -sS -o /dev/null -w '%{http_code} maryamfoods.com\n' https://maryamfoods.com/
@@ -171,8 +171,8 @@ Expected:
 In a private browser window:
 
 1. **Home**: the Maouaj logo and name in the header, the blurred street clip behind the headline (a still image if
-   the OS has "reduce motion" on), the Sora headings. Bus-fare card: the yellow reader whose screen is blurred. No
-   readable third-party name or logo anywhere.
+   the OS has "reduce motion" on), the Sora headings. Bus-fare card: the yellow reader clip, unblurred (owner's decision). Apart from that clip, no readable
+   third-party name or logo anywhere.
 2. **Products** (both tabs), **Projects** (all three tabs), **Our Focus**, **About**, **Team**, **Blog**, **Contact**:
    they load and show the new photos: the green-tick validator, the card handover, and the phone mock-ups for
    Ride-hailing and E-commerce. Hard-refresh (Ctrl+F5) once if an old photo shows.
